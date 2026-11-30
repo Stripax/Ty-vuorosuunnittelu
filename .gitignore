@@ -52,6 +52,14 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Local planner data and test artifacts
+/database/*.db
+/database/*.db-*
+/.vs/
 .vs/Työvuorosuunnittelu.slnx/FileContentIndex/7e314a51-8e16-4848-9eb1-7fff8012b9ed.vsidx
 .vs/Työvuorosuunnittelu.slnx/v18/.suo
 .vs/Työvuorosuunnittelu.slnx/v18/DocumentLayout.json
+
+# Tests
+/tests/

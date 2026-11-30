@@ -1,23 +1,42 @@
+using System.Text.Json;
+using Dapper;
+using Microsoft.Data.Sqlite;
+using ShiftPlanner;
+
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-
+builder.WebHost.UseUrls(builder.Configuration["urls"] ?? "http://localhost:5073");
 var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+var databasePath = builder.Configuration["Planner:DatabasePath"]
+    ?? Path.Combine(builder.Environment.ContentRootPath, "..", "database", "planner.db");
+databasePath = Path.GetFullPath(databasePath);
+Directory.CreateDirectory(Path.GetDirectoryName(databasePath)!);
+var connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
+using (var connection = new SqliteConnection(connectionString))
 {
-    app.MapOpenApi();
+    connection.Execute("CREATE TABLE IF NOT EXISTS Workspace (Id INTEGER PRIMARY KEY CHECK(Id=1), Version INTEGER NOT NULL, Data TEXT NOT NULL)");
+    connection.Execute("INSERT OR IGNORE INTO Workspace VALUES (1, 0, @Data)", new { Data = JsonSerializer.Serialize(new Workspace(), json) });
 }
 
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
-app.MapControllers();
-
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/api/workspace", () =>
+{
+    using var connection = new SqliteConnection(connectionString);
+    var row = connection.QuerySingle<(long Version, string Data)>("SELECT Version, Data FROM Workspace WHERE Id=1");
+    var state = JsonSerializer.Deserialize<Workspace>(row.Data, json)!;
+    state.Version = row.Version;
+    return Results.Ok(state);
+});
+app.MapPost("/api/evaluate", (Workspace state) => Results.Ok(Planner.Evaluate(state)));
+app.MapPut("/api/workspace", (Workspace state) =>
+{
+    var report = Planner.Evaluate(state);
+    if (report.Errors.Count > 0) return Results.BadRequest(new { message = "Tarkista tiedot ennen tallennusta.", errors = report.Errors });
+    using var connection = new SqliteConnection(connectionString);
+    var changed = connection.Execute("UPDATE Workspace SET Version=Version+1, Data=@Data WHERE Id=1 AND Version=@Version",
+        new { state.Version, Data = JsonSerializer.Serialize(state, json) });
+    if (changed == 0) return Results.Conflict(new { message = "Tietoja on muutettu toisessa ikkunassa. Kopioi tarvittavat muutokset talteen ja lataa tallennetut tiedot uudelleen." });
+    state.Version++;
+    return Results.Ok(state);
+});
 app.Run();

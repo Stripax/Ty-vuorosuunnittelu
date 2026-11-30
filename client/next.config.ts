@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${process.env.PLANNER_API_URL ?? "http://localhost:5073"}/api/:path*` }];
+  },
   /* config options here */
   experimental: {
     agentFeedback: true,
