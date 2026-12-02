@@ -76,9 +76,11 @@ Sovellus helpottaa käsin tehtävää työvuorosuunnittelua. Nykyisen työn suur
 ### Vuorotaulukon rivijärjestys
 
 - Järjestysperusteeksi voi valita työntekijän nimen, kotiosaston tai erikseen valitun päivän vuorokoodit.
-- Suunnaksi voi valita nousevan, laskevan tai oletusjärjestyksen. Oletus palauttaa työntekijöiden alkuperäisen lisäysjärjestyksen. Tasatuloksissa alkuperäinen järjestys säilyy.
+- Järjestä rivit -valikossa Oletusjärjestys palauttaa työntekijöiden alkuperäisen lisäysjärjestyksen. Nimen, kotiosaston tai vuorokoodin valinta aktivoi järjestämisen heti, ilman erillistä suuntavalintaa. Oletusjärjestyksestä siirryttäessä käytetään nousevaa järjestystä.
+- Aktiivisen järjestämisen suunnaksi voi valita nousevan tai laskevan. Suuntavalinta ei ole käytössä oletusjärjestyksessä. Tasatuloksissa alkuperäinen järjestys säilyy.
 - Nimissä käytetään suomenkielistä aakkosjärjestystä. Jos valittuna päivänä on useita koodeja, ne yhdistetään aakkosjärjestyksessä vertailua varten. Tyhjät päivät sijoittuvat viimeisiksi sekä nousevassa että laskevassa järjestyksessä.
 - Järjestäminen muuttaa vain rivien esitystä; vuoromerkinnät tai tallennettu työntekijäjärjestys eivät muutu. Järjestysvalinta palautuu oletukseen sivun uudelleenavaamisessa.
+- Korjaus käyttäjäpalautteen perusteella: aiempi kahden valitsimen yhdistelmä jätti Oletusjärjestys-suunnan voimaan järjestysperustetta vaihdettaessa. Selainkokeilussa varmistettiin nyt myös järjestäminen pelkällä järjestysperusteen valinnalla, molemmat suunnat, päivävalinta ja alkuperäisen järjestyksen palautus.
 
 ### Päiväkohtainen vuororaja ja päällekkäisyydet
 

@@ -49,7 +49,7 @@ Jos palvelin on jo käynnissä, pysäytä se omasta terminaalista tai Visual Stu
 - Jätä koodin molemmat oletusajat tyhjiksi, jos ajat annetaan työntekijälle vuoroa lisättäessä. Varsinaisessa vuorossa molemmat ajat ovat pakollisia. Kelloajat muistetaan työntekijäkohtaisesti samalla selaimella. Manuaalinen yövuoro kohdistuu päivälle samojen sääntöjen mukaan kuin tavallinen yövuoro.
 - **Asetukset → Vuorojärjestelyjen vaihtoehdot:** anna vaihtoehdot yksi nimi riville. Osaston lomake näyttää ne pudotusvalikossa. Muu-vaihtoehto avaa oman nimen tekstikentän. Nimet eivät automaattisesti määritä työpäiviä, vuoroja tai vuorokiertoa.
 - **Asetukset → Osastojen sallitut vuorot:** valitse kaikki vuorokoodit tai vain osastolla sallitut koodit. Osaston vaihtaminen vuoronlisäyksessä päivittää koodivalikon. Vanhat vuorot säilyvät, vaikka koodi ei enää olisi sallittu uusille vuoroille.
-- **Työvuorolista → Työntekijöittäin:** valitse rivien järjestysperusteeksi nimi, kotiosasto tai vuorokoodi sekä nouseva, laskeva tai oletusjärjestys. Vuorokoodin perusteella järjestettäessä valitaan myös päivä. Tyhjät päivät ovat viimeisinä molemmissa suunnissa. Oletus palauttaa alkuperäisen lisäysjärjestyksen.
+- **Työvuorolista → Työntekijöittäin:** valitse Järjestä rivit -valikosta nimi, kotiosasto tai vuorokoodi. Valinta järjestää rivit heti. Voit tämän jälkeen vaihtaa suunnaksi nousevan tai laskevan. Oletusjärjestys samassa Järjestä rivit -valikossa palauttaa alkuperäisen lisäysjärjestyksen; suuntavalinta ei ole silloin käytössä. Vuorokoodin perusteella järjestettäessä valitaan myös päivä. Tyhjät päivät ovat viimeisinä molemmissa suunnissa.
 
 Kaikki asetusten ja koodien muutokset tallennetaan lopuksi **Tallenna muutokset** -painikkeella.
 
