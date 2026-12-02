@@ -2,7 +2,7 @@
 
 Suunnittelijan paikallinen testiversio sisältää työympäristön, osastojen, työntekijöiden ja vuorokoodien hallinnan, 1–12 viikon vuorolistan käsin muokkauksen sekä SQLite-tallennuksen. Henkilöstötavoitteet, päiväkohtaiset poikkeukset, vajausilmoitukset, yövuorot, palkattomat tauot ja päällekkäisyyksistä puhdistettu tuntiyhteenveto ovat mukana.
 
-Listoilla on nyt tilat **Keskeneräinen** ja **Valmis**. Työympäristöihin kuuluu myös **Kaupat ja vähittäismyynti**. Työntekijöiden kirjautuminen ja näkymät, toiveet, listojen luonnostila, poissaolot ja tuntihyvitykset, sisäiset ilmoitukset sekä lepoaika- ja työpäivärajat kuuluvat seuraavaan toteutusvaiheeseen. Alla olevat vaatimukset kuvaavat myös näitä vielä toteuttamattomia ominaisuuksia.
+Listoilla on tilat **Keskeneräinen**, **Luonnos** ja **Valmis**. Mukana ovat työntekijän näkymä, vuoro-, vapaa- ja lomatoiveet, sairausilmoitusten kuittaus, poissaolojen tuntihyvitykset, työntekijöiden keskinäiset vuoronvaihdot ja sisäiset ilmoitukset. Roolin ja työntekijän valitsimilla voi kokeilla koko käsittelyketjua. Varsinainen kirjautuminen sekä lepoaika- ja työpäivärajat jäävät myöhempään vaiheeseen.
 
 ## Käynnistä paikallisesti
 
@@ -25,9 +25,9 @@ npm run dev -- --hostname 127.0.0.1
 
 Avaa [Vuorovahti](http://127.0.0.1:3000). Palvelin toimii oletuksena osoitteessa http://localhost:5073. Käyttöliittymä välittää `/api`-pyynnöt palvelimelle. Tarvittaessa määritä käyttöliittymälle ympäristömuuttuja `PLANNER_API_URL` ennen käynnistystä.
 
-Tämä testiversio on yhden suunnittelijan paikallinen työtila ilman kirjautumista. Käytä kokeilutietoja. Tallennus tehdään **Tallenna muutokset** -painikkeella. Lomakkeen **Ota käyttöön** muuttaa työtilaa, mutta pysyvä tallennus tehdään erikseen. Tallennuksen tilateksti kertoo myös tallentamattomista muutoksista.
+Tämä on paikallinen testityötila ilman kirjautumista. Yläreunan roolivalitsin vaihtaa suunnittelijan ja työntekijän näkymän; työntekijävalitsin valitsee testattavan henkilön. Valitsimet eivät ole käyttäjätunnistus tai käyttöoikeussuojaus. Käytä kokeilutietoja. Tallennus tehdään **Tallenna muutokset** -painikkeella. Lomakkeen **Ota käyttöön** muuttaa työtilaa, mutta pysyvä tallennus tehdään erikseen. Tallennuksen tilateksti kertoo myös tallentamattomista muutoksista.
 
-**Avaa tallennetut** avaa valitsimen, jossa näkyvät tallennettujen listojen nimet, ajanjaksot ja Keskeneräinen/Valmis-tilat. Valitse avattava lista. Jos työtilassa on muutoksia, voit tallentaa ja avata, hylätä muutokset ja avata tai peruuttaa. Tallennus ja hylkääminen koskevat koko työtilan muutoksia, myös perustietoja. Valitsin ei ole saman listan aiempien versioiden historia.
+**Avaa tallennetut** avaa valitsimen, jossa näkyvät tallennettujen listojen nimet, ajanjaksot ja Keskeneräinen/Luonnos/Valmis-tilat. Valitse avattava lista. Jos työtilassa on muutoksia, voit tallentaa ja avata, hylätä muutokset ja avata tai peruuttaa. Tallennus ja hylkääminen koskevat koko työtilan muutoksia, myös perustietoja. Valitsin ei ole saman listan aiempien versioiden historia.
 
 **Merkitse valmiiksi** tallentaa työtilan muutokset ja valitun listan Valmis-tilan samalla kertaa. Valmis lista pysyy valmiina myös muokattaessa; muokkaukset tallennetaan tavallisesti. **Palauta keskeneräiseksi** vaihtaa tilan ja tallentaa muutokset. Henkilöstövajaukset tai päällekkäisyyshuomautukset eivät estä valmiiksi merkitsemistä. Aiemmat listat avautuvat keskeneräisinä ilman tietojen poistamista.
 
@@ -42,6 +42,19 @@ Jos palvelin on jo käynnissä, pysäytä se omasta terminaalista tai Visual Stu
 5. Tarkista **Henkilöstötilanne** ja **Tuntiyhteenveto**. Lisää Osastot-näkymässä viikonpäivä- ja päivämääräpoikkeuksia. Asetuksista voi vaihtaa ilmoitusrajojen yhteisen laskentatavan.
 6. Lisää maanantain soluun yövuoro C. Se alkaa sunnuntaina klo 22 ja päättyy maanantaina klo 06; todelliset päivät näkyvät solussa.
 7. Paina **Merkitse valmiiksi** ja avaa lista uudelleen **Avaa tallennetut** -valitsimesta. Valmis-tilan ja tietojen pitää säilyä myös palvelimen uudelleenkäynnistyksessä. Kokeile lisäksi **Palauta keskeneräiseksi** -painiketta.
+
+## Työntekijän toimintojen kokeilu
+
+1. Luo osastot, työntekijät ja vuorolista suunnittelijana. **Julkaise luonnos** tai **Merkitse valmiiksi** tallentaa listan ja tuo sen työntekijöiden nähtäväksi. Keskeneräinen lista pysyy piilossa.
+2. Vaihda yläreunasta rooliksi **Työntekijä** ja valitse henkilö. Näet ensin omat vuorot, sitten kotiosaston ja kaikkien osastojen välilehdet. Myös henkilöstöhuomautukset ja varoitukset näkyvät julkaistussa listassa.
+3. **Uusi pyyntö tai ilmoitus** lähettää vuoro-, vapaa- tai lomatoiveen, sairausilmoituksen tai vuoronvaihdon. Toiveilla ei ole määräaikaa, ja niitä voi lähettää myös ennen listan luomista. Vuoron **Ehdota muutosta** kohdistaa ehdotuksen juuri kyseiseen vuoroon.
+4. **Pyynnöt ja poissaolot** näyttää omat ja sinulle osoitetut vaihtoehdotukset. Odottavaa omaa pyyntöä voi muokata tai sen voi perua. **Kaikki ja historia** näyttää käsitellytkin pyynnöt ja hylkäysten perustelut. Vahvistetulle vapaalle tai lomalle voi pyytää peruutusta; sairausjaksolle voi ilmoittaa korjatut päivät.
+5. Vaihda suunnittelijaksi ja avaa **Pyynnöt ja ilmoitukset**. Toiveen voi hyväksyä tai hylätä perustelulla. Sairausilmoituksen voi vain kuitata. Käsittely tallentuu heti ja tallentaa ensin mahdolliset suunnittelijan omat muutokset. **Päivitä pyynnöt** hakee toisessa ikkunassa tehdyt pyynnöt.
+6. Vuoronvaihdossa ehdottaja valitsee oman vuoronsa ja toisen työntekijän vuoron. Vaihda toiseksi työntekijäksi ja anna suostumus. Suunnittelija hyväksyy vaihdon lopullisesti; molemmat vuorot siirtyvät samalla tallennuksella. Jos alkuperäinen vuoro muuttui tai vaihto rikkoo poissaolo- tai vuorosääntöä, vaihto ei tallennu.
+7. Kuittauksen tai hyväksynnän jälkeen poissaolo näkyy listassa. Alkuperäinen vuoro säilyy taustalla ja näkyy suunnittelijan päiväsolun tiedoissa. Työntekijät näkevät listassa vain **Poissa**. Henkilöstö- ja työtuntimäärät päivittyvät, ja lomien sekä sairauspoissaolojen hyvitykset näkyvät tuntiyhteenvedossa.
+8. **Ilmoitukset** kertoo pyynnöistä, päätöksistä, julkaisemisesta ja omien julkaistujen vuorojen muutoksista. Ilmoituksen voi merkitä luetuksi. Työntekijän **Päivitä näkymä** hakee uusimmat tiedot.
+
+Hyväksytty vuorotoive korvaa kohdepäivän aiemmat vuorot valitussa listassa. Jos ajalle ei ole listaa, hyväksytty toive säilyy ja siirtyy myöhemmin luotavaan listaan tallennettaessa. Päällekkäisten listojen tapauksessa suunnittelija valitsee kohdelistan. Henkilöstövaje ei estä käsittelyä tai julkaisemista.
 
 ## Vuorokoodien ja osastojen uudet asetukset
 

@@ -62,3 +62,25 @@ dialog { border: 1px solid var(--line); border-radius: 13px; width: min(570px, c
 .sorting-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; padding: 15px 24px; border-bottom: 1px solid var(--line); background: #fcfdfe; }
 .sorting-toolbar .field { margin: 0; min-width: 170px; }
 .sorting-toolbar .hint { margin-bottom: 8px; flex: 1; min-width: 160px; }
+/* Test roles and request processing share the existing planner controls. */
+.test-role-bar { display:flex; align-items:center; flex-wrap:wrap; gap:18px; padding:12px 24px; background:#e9f4ed; border-bottom:1px solid #c9ddcf; }
+.test-role-bar .field { margin:0; min-width:170px; }
+.test-role-bar small { color:#52675a; }
+.employee-content { max-width:1500px; margin:auto; }
+.workflow-panel { padding:24px; margin:24px 0; }
+.workflow-panel h2 { margin-top:0; }
+.workflow-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0; border-top:1px solid #e4e9e5; }
+.workflow-row p { margin:4px 0; }
+.workflow-row.unread { border-left:3px solid #267650; padding-left:14px; }
+.request-card { padding:20px; border:1px solid #dce5df; border-radius:12px; margin:16px 0; overflow-wrap:anywhere; }
+.request-card h3 { margin:0; font-size:16px; }
+.request-card .panel-heading { padding:0; border:0; }
+.request-comment { white-space:pre-wrap; }
+.request-actions { margin-top:14px; }
+.employee-hours { display:flex; flex-wrap:wrap; gap:24px; padding:20px 0; }
+.employee-hours div { display:grid; gap:6px; min-width:110px; }
+.employee-hours span { color:#66766c; font-size:13px; }
+.text-button { padding:4px; background:transparent; color:#245d40; border:0; text-decoration:underline; font-size:11px; }
+.employee-content .schedule-table td { min-width:135px; vertical-align:top; }
+textarea { min-height:80px; resize:vertical; font:inherit; border:1px solid #d5dfd8; border-radius:8px; padding:10px; }
+@media(max-width:700px) { .test-role-bar { padding:12px; gap:10px; } .test-role-bar .field { flex:1; min-width:130px; } .workflow-panel { padding:15px; } .workflow-row { align-items:flex-start; flex-direction:column; } .employee-hours { gap:16px; } }

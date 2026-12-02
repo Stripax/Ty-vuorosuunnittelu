@@ -154,7 +154,7 @@ Sovellus helpottaa käsin tehtävää työvuorosuunnittelua. Nykyisen työn suur
 - Ensimmäisessä versiossa riittävät sovelluksen sisäiset ilmoitukset.
 - Suunnittelijalle ilmoitetaan uusista vuoro-, vapaa- ja lomatoiveista, muutosehdotuksista sekä kuitattavista sairausilmoituksista.
 - Työntekijälle ilmoitetaan hänen toiveitaan ja muutosehdotuksiaan koskevista päätöksistä sekä häntä koskevista valmiin listan muutoksista.
-- Ilmoitusten esitystapa ja lukemisen tai käsittelyn kuittaukset tarkennetaan myöhemmin.
+- Ilmoitukset näytetään omassa luettelossa lukemattomien määrän kanssa. Käyttäjä voi merkitä ilmoituksen luetuksi. Pyyntöjen käsittelyjonossa on odottavien suodatin ja koko historia.
 
 ### Vuorolistan tilat ja näkyvyys
 
@@ -166,10 +166,10 @@ Sovellus helpottaa käsin tehtävää työvuorosuunnittelua. Nykyisen työn suur
 
 - Suunnittelija voi muokata myös valmista listaa.
 - Valmis-tila säilyy listaa muokattaessa. Muokkaukset näkyvät tallentamattomina muutoksina, kunnes ne tallennetaan.
-- Testiversioon on toteutettu tilat Keskeneräinen (suunnittelu) ja Valmis. Uusi lista on keskeneräinen. Luonnos ja työntekijätoiminnot jäävät seuraavaan vaiheeseen.
+- Testiversiossa on tilat Keskeneräinen (suunnittelu), Luonnos ja Valmis. Uusi lista on keskeneräinen. Julkaise luonnos ja Merkitse valmiiksi tallentavat samalla muutokset.
 - Merkitse valmiiksi -painike tallentaa samalla työtilan muutokset ja valitun listan tilan. Palauta keskeneräiseksi -painike palauttaa listan tilan ja tallentaa muutokset.
 - Työntekijän valmiiseen listaan ehdottamat muutokset edellyttävät suunnittelijan hyväksyntää ennen kuin ne tulevat listaan.
-- Suunnittelija vaihtaa testiversion Keskeneräinen/Valmis-tiloja. Luonnos-tilaan liittyvät siirtymät ja oikeudet tarkennetaan sen toteutusvaiheessa. Valmiin listan muutosten sisäiset ilmoitukset lisätään työntekijätoimintojen yhteydessä.
+- Suunnittelija julkaisee listan luonnoksena tai valmiina ja voi palauttaa julkaistun listan keskeneräiseksi. Julkaisemisesta ja omien julkaistujen vuorojen muutoksista tulee sisäinen ilmoitus.
 
 ### Tallennettujen listojen avaaminen ja tallennuksen tilateksti
 
@@ -206,7 +206,7 @@ Nykyinen koodi tarkistettiin: pohjana olivat Next.js/React ja .NET 10 ilman sove
 
 Nämä ovat toteutuksessa tehtyjä ratkaisuja, eivät käyttäjän erikseen hyväksymiä uusia vaatimuksia. Niitä voidaan muuttaa testipalautteen perusteella.
 
-- Sovellus on paikallinen yhden suunnittelijan työtila ilman kirjautumista. Next.js välittää kutsut .NET-rajapinnalle, joka validoi ja laskee tiedot.
+- Sovellus on paikallinen testityötila ilman kirjautumista. Roolin ja työntekijän valitsimet ovat testaamista varten, eivät käyttöoikeussuojaus. Next.js välittää kutsut .NET-rajapinnalle, joka validoi ja laskee tiedot.
 - SQLiteen tallennetaan Dapperilla koko työtila yhtenä JSON-kokonaisuutena, mukana listat ja perustiedot. Versiotarkistus estää eri ikkunoiden vanhentuneiden tallennusten tekemän ylikirjoituksen.
 - Tallennus on käyttäjän käynnistämä. Tallentamattomista muutoksista ilmoitetaan ja sivulta poistuttaessa pyydetään selaimen vahvistus.
 - Vuorokoodin kellonajat, tauko ja vapaa/työ-tyyppi kopioidaan vuoromerkinnälle. Oletusaikojen muutokset koskevat uusia vuoroja ja vanhat merkinnät säilyttävät aikansa. Koodikirjaimen vaihto päivittää myös vanhojen merkintöjen kirjaimen, kuten yllä on sovittu.
@@ -219,11 +219,11 @@ Nämä ovat toteutuksessa tehtyjä ratkaisuja, eivät käyttäjän erikseen hyv�
 - Vuorojärjestely tallennetaan osaston kuvaukseksi. Suunnittelija määrittelee käytettävien vuorojen tavoitteet ja työpäivät erikseen; nimi ei luo automaattista vuorokiertoa.
 - Osastorajoituksen palvelinvalidointi vertaa työtilaa aiemmin tallennettuun tilanteeseen. Vanha samana säilynyt vuoro sallitaan. Rajoitusmuutoksen mukana voidaan tallentaa myös aiemman valikoiman aikana lisätyt, vielä tallentamattomat vuorot. Uusien vuorojen käyttöliittymävalinnat rajautuvat heti osaston nykyiseen valikoimaan.
 - Esimerkkitiedot lisätään vain käyttäjän painikkeesta. Niissä on suunnittelukeskustelun kaksi osastoa ja kuusi kuvitteellista työntekijää, joten esimerkki sisältää tarkoituksellisia henkilöstövajeita.
-- Poissaolojen hyvityssarake näyttää tässä osakokonaisuudessa nollaa. Poissaolot ja niiden hyvitykset, työntekijätoiminnot, ilmoitukset sekä lepoaika- ja työpäivärajat lisätään seuraavassa vaiheessa.
+- Työntekijätoiminnot, poissaolot, hyvitykset ja ilmoitukset on toteutettu alla kuvatulla tavalla. Lepoajan ja peräkkäisten työpäivien rajat ovat edelleen myöhempi erillinen toteutuskohde.
 
 ### Tarkistukset
 
-- Laskentasäännöt, tilat, vuorojärjestelyt, tyhjät oletusajat ja osastorajoitusten validointi: 42 automaattista tarkistusta.
+- Laskentasäännöt, työnkulut, poissaolot, vuoronvaihdot, tilat ja asetusten validointi: 74 automaattista tarkistusta.
 - Käyttöliittymän päivämäärä-, vuoromerkintä-, valintamuisti-, koodinvaihto- ja rivijärjestysapuohjelmat: 14 testiä.
 - HTTP-rajapinta: tallennus, validointi, rinnakkaistallennuksen esto, tilojen vaihtaminen, vanhojen vuorojen säilyttäminen osastorajoituksissa, manuaaliset ajat ja koodinvaihto sekä tietojen säilyminen palvelimen uudelleenkäynnistyksessä (19 tarkistusta erillisessä testitietokannassa).
 - Next.js-tuotantokäännös ja TypeScript-tarkistus.
@@ -238,11 +238,11 @@ Seuraavat asiat on kuvattu projektin olemassa olevassa README.md-tiedostossa. Ni
 
 ## Seuraavat avoimet kysymykset
 
-1. Miten työvuoro, joka alkaa ennen sairauspoissaolon ensimmäistä päivää mutta jatkuu sen puolelle, käsitellään? Ehdotus: todellinen ajallinen päällekkäisyys estää vuoron riippumatta kohdistuspäivästä.
+1. Ratkaistu tässä vaiheessa: sairauspoissaolon todellinen ajallinen päällekkäisyys estää myös ennen sairausjaksoa alkavan vuoron riippumatta kohdistuspäivästä.
 2. Sovelletaanko yhden vuoron päiväkohtaista sääntöä vuoron kohdistuspäivään? Miten suunnittelujakson rajan ylittävät vuorot näytetään?
 3. Miten palkattoman tauon sijainti huomioidaan yön yli jatkuvan vuoron työtuntien jakautumisessa eri päiville?
-4. Miten varmistetaan, että päällekkäisistä osastovarauksista syntyy poissaolotilanteessa vain yksi hyvitys samalle ajalle?
-5. Miten osaston ja vuoron ilmoitusrajat yhdistetään? Miten sisäiset ilmoitukset ja käsittelyä odottavat sairausilmoitukset esitetään?
+4. Ratkaistu tässä vaiheessa: alkuperäisten vuorojen hyvitys lasketaan aikavälien yhdisteestä palkattomat tauot huomioiden. Samalle päivälle osuvia poissaolohyvityksiä ei summata päällekkäin.
+5. Ratkaistu toteutuksessa: vuoron raja ohittaa osaston rajan, joka ohittaa ympäristön oletuksen. Sisäiset ilmoitukset ja kuitattavat sairausilmoitukset näkyvät Pyynnöt ja ilmoitukset -näkymässä.
 
 ## Myöhemmin tarkennettavat asiat
 
@@ -253,3 +253,22 @@ Seuraavat asiat on kuvattu projektin olemassa olevassa README.md-tiedostossa. Ni
 - Käyttöympäristö, käyttöoikeudet, henkilötiedot ja tietojen säilytys.
 - Tuonti, vienti, tulostaminen ja mahdolliset integraatiot.
 - Ensimmäisen version rajaus ja hyväksymiskriteerit.
+
+## Hyväksytty työntekijävaihe ja toteutus 2.12.2026
+
+Suunnittelijan Pyynnöt ja ilmoitukset -valikkokohta näyttää numeromerkinnän samalla tyylillä kuin työntekijämäärä. Numero on suunnittelijan käsittelyä odottavien pyyntöjen ja lukemattomien suunnittelijan ilmoitusten summa. Työntekijän suostumusta odottavia vaihtopyyntöjä ei lasketa käsittelyä odottaviin pyyntöihin. Laskuri päivittyy tietojen haun, käsittelypäätösten ja ilmoitusten lukukuittausten yhteydessä.
+
+Käyttäjä hyväksyi toteutuksen sanomalla ”Tee suunnitellut muutokset”. Alkuun käytetään roolin ja työntekijän valitsinta testausta varten. Toiveille ei ole määräaikaa. Työntekijöiden keskinäiset vuoronvaihdot kuuluvat tähän vaiheeseen.
+
+- Työntekijän aloitusnäkymässä ovat oma seuraava vuoro, omat vuorot ja tunnit; seuraavat välilehdet näyttävät kotiosaston ja kaikkien osastojen vuorot. Vain luonnokset ja valmiit listat välitetään työntekijän vuorolistavastauksessa.
+- Vuoro-, vapaa- ja lomatoiveet sekä sairausilmoitukset voi lähettää päivälle tai jaksolle myös ennen vuorolistan luomista. Kommentti on vapaaehtoinen. Vuorotoiveessa voidaan valita osasto ja tarvittaessa manuaaliset kellonajat.
+- Oma odottava pyyntö voidaan muokata tai perua. Päätös, perustelu ja tila jäävät historiaan. Hylkäys tarvitsee perustelun. Hyväksytyn vapaan tai loman peruutus tarvitsee suunnittelijan hyväksynnän. Sairausjakson päivien korjaus tarvitsee uuden kuittauksen.
+- Sairausilmoituksen vaikutukset alkavat vasta kuittauksesta. Sairausilmoitusta tai sen korjausta ei voi hylätä. Korjauksen kuittaus korvaa vanhan jakson yhdellä tallennuksella.
+- Vuoronvaihto tarvitsee ensin vastaanottavan työntekijän suostumuksen ja sen jälkeen suunnittelijan hyväksynnän. Vuorojen henkilöt vaihtuvat samalla tietokantatallennuksella. Alkuperäisten vuorojen muuttuminen, poissaolo tai vuorosääntöjen rikkoutuminen estää hyväksymisen. Pelkkä henkilöstövaje ei estä sitä. Muokattu vaihtoehdotus pyytää suostumuksen uudelleen.
+- Hyväksytty vuorotoive korvaa kohdepäivän aiemmat vuorot valitussa listassa. Alkuperäiseen vuoroon kohdistuva muutosehdotus tarkistaa myös alkuperäisen vuoron säilymisen. Ennen listaa hyväksytty vuorotoive siirtyy myöhemmin luotavaan listaan tallennettaessa. Päällekkäisistä listoista valitaan käsittelyssä kohdelista.
+- Poissaolo säilyttää alkuperäiset vuorot taustalla mutta poistaa niiden henkilöstö- ja työtunnit. Suunnittelija näkee syyn ja alkuperäisen vuoron päiväsolusta; työntekijöiden listoilla näkyy vain Poissa. Oma käsittelyhistoria näyttää työntekijälle hänen ilmoittamansa tyypin.
+- Loma- ja sairaushyvitykset tallennetaan vahvistushetkellä: alkuperäisten työvuorojen palkalliset tunnit, ennen suunnittelua ma–pe viikkotavoite / 5. Julkaistun listan tyhjä päivä tai vapaakoodilla merkitty päivä ei tuota hyvitystä. Vapaapäivistä ei hyvitetä. Hyvitykset eivät myöhemmin muutu tyhjän listan perusteella.
+- Sisäiset ilmoitukset tallentuvat uusista pyynnöistä, suostumuksesta, päätöksistä, julkaisemisesta ja omien julkaistujen vuorojen muutoksista. Ilmoituksella on luettu-tila. Toisessa ikkunassa syntyneet tiedot haetaan Päivitä-painikkeilla. Versiotarkistus estää vanhentuneen päätöksen ylikirjoituksen.
+- Palvelin omistaa pyyntöjen, poissaolojen ja ilmoitusten tiedot: tavallinen koko työtilan tallennus ei voi korvata käsittelyhistoriaa. Testivalitsimien rinnalle tarvittava varsinainen kirjautuminen ja palvelimen käyttöoikeussuojaus jäävät jatkokehitykseen.
+
+Tarkistukset tässä vaiheessa: 74 laskenta- ja työnkulkutarkistusta, 14 käyttöliittymän apufunktiotestiä, aiemmat 19 HTTP-tarkistusta sekä 27 uutta HTTP-tarkistusta. Selainkokeilussa testattiin roolin ja henkilön vaihto, lomatoiveen lähetys ja hyväksyntä, sairausjakson korjaus ja kuittaus, vuorotoiveen hyväksyminen, vuoronvaihdon koko suostumus- ja hyväksyntäketju, vaihtuneiden vuorojen näkyminen sekä ilmoituksen lukukuittaus. Testit käyttivät erillistä tietokantaa. Pyyntöjen, päätösten, poissaolojen, ilmoitusten ja vuorojen säilyminen varmistettiin myös palvelimen uudelleenkäynnistyksessä. Tuotantokäännös ja sovelluskoodin ESLint-tarkistus onnistuivat.

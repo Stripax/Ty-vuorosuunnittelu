@@ -1,15 +1,15 @@
 export type TargetRule = { code: string; target: number; weekday: number | null; date: string | null; notice: number | null; warning: number | null };
 export type Department = { id: string; name: string; description: string; arrangement: string; workingDays: number[]; notice: number | null; warning: number | null; targets: TargetRule[]; allowedShiftCodes?: string[] | null };
 export type Employee = { id: string; name: string; homeDepartmentId: string; weeklyHours: number };
-export type ShiftType = { code: string; name: string; start: string; end: string; breakMinutes: number; isOff: boolean };
-export type Assignment = { id: string; employeeId: string; departmentId: string; code: string; start: string; end: string; breakMinutes: number; isOff: boolean };
-export type Plan = { id: string; name: string; start: string; weeks: number; status: "inProgress" | "ready"; assignments: Assignment[] };
+export type ShiftType = { id?: string; code: string; name: string; start: string; end: string; breakMinutes: number; isOff: boolean };
+export type Assignment = { id: string; employeeId: string; departmentId: string; code: string; start: string; end: string; breakMinutes: number; isOff: boolean; isAbsent?: boolean };
+export type Plan = { id: string; name: string; start: string; weeks: number; status: "inProgress" | "draft" | "ready"; assignments: Assignment[] };
 export type Workspace = { version: number; environment: string; thresholdMode: string; notice: number; warning: number; departments: Department[]; employees: Employee[]; shiftTypes: ShiftType[]; plans: Plan[]; arrangements?: string[] };
 export type Report = { errors: string[]; staffing: { planId: string; departmentId: string; date: string; code: string; actual: number; target: number; level: string }[]; hours: { planId: string; employeeId: string; work: number; credit: number; total: number; target: number; difference: number }[]; overlaps: { planId: string; employeeId: string; firstId: string; secondId: string; message: string }[] };
 export const uid = () => crypto.randomUUID();
 export const weekdays = ["Ma", "Ti", "Ke", "To", "Pe", "La", "Su"];
 export const formatHours = (n: number) => n.toLocaleString("fi-FI", { maximumFractionDigits: 2 });
-export const planStatusLabel = (plan: Pick<Plan, "status">) => plan.status === "ready" ? "Valmis" : "Keskeneräinen";
+export const planStatusLabel = (plan: Pick<Plan, "status">) => plan.status === "ready" ? "Valmis" : plan.status === "draft" ? "Luonnos" : "Keskeneräinen";
 export type ShiftChoice = { code: string; departmentId: string; start?: string; end?: string };
 export type ShiftChoices = Record<string, ShiftChoice>;
 export const shiftChoicesKey = "vuorovahti.employeeShiftChoices.v1";
@@ -36,6 +36,7 @@ export function allowedShifts(state: Workspace, departmentId: string) {
   return state.shiftTypes.filter(t => department.allowedShiftCodes == null || department.allowedShiftCodes.includes(t.code));
 }
 export function replaceShift(state: Workspace, oldCode: string | undefined, type: ShiftType): Workspace {
+  type = { ...type, id: state.shiftTypes.find(t => t.code === oldCode)?.id ?? uid() };
   if (state.shiftTypes.some(t => t.code === type.code && t.code !== oldCode)) throw new Error("Vuorokoodi on jo käytössä.");
   const code = (value: string) => value === oldCode ? type.code : value;
   return { ...state,

@@ -17,6 +17,9 @@ public sealed class Workspace
         new() { Code = "D", Name = "Vapaapäivä", IsOff = true }
     ];
     public List<Plan> Plans { get; set; } = [];
+    public List<WorkRequest> Requests { get; set; } = [];
+    public List<Absence> Absences { get; set; } = [];
+    public List<Notice> Notifications { get; set; } = [];
 }
 public sealed class Department
 {
@@ -48,6 +51,7 @@ public sealed class Employee
 }
 public sealed class ShiftType
 {
+    public string Id { get; set; } = "";
     public string Code { get; set; } = "";
     public string Name { get; set; } = "";
     public string Start { get; set; } = "06:00";
@@ -185,7 +189,7 @@ public static class Planner
         {
             var invalidPlan = string.IsNullOrWhiteSpace(p.Name) || p.Weeks < 1 || p.Weeks > 12 || p.Start.Year < 2000 || p.Start.Year > 2099;
             Error(invalidPlan, "Listan nimi, aloituspäivä (2000–2099) tai kesto (1–12 viikkoa) on virheellinen.");
-            Error(p.Status is not ("inProgress" or "ready"), $"{p.Name}: listan tilan pitää olla keskeneräinen tai valmis.");
+            Error(p.Status is not ("inProgress" or "draft" or "ready"), $"{p.Name}: listan tilan pitää olla keskeneräinen, luonnos tai valmis.");
             if (invalidPlan) continue;
             if (p.Assignments is null) { r.Errors.Add("Listan vuorot puuttuvat."); continue; }
             Ids(p.Assignments.Select(a => a.Id), "Vuoromerkinnät");
@@ -208,14 +212,15 @@ public static class Planner
                     ? department.AllowedShiftCodes is not null : department.AllowedShiftCodes is null || !previousDepartment.AllowedShiftCodes.ToHashSet().SetEquals(department.AllowedShiftCodes));
                 var permittedBeforePolicyChange = policyChanged && (previousDepartment!.AllowedShiftCodes is null || previousDepartment.AllowedShiftCodes.Contains(a.Code));
                 Error(!historical && !permittedBeforePolicyChange && department.AllowedShiftCodes is not null && !department.AllowedShiftCodes.Contains(a.Code), $"{department.Name}: vuorokoodi {a.Code} ei ole sallittu uusille vuoroille.");
+                Error(!historical && Workflow.IsAbsent(s, a), $"{s.Employees.First(e => e.Id == a.EmployeeId).Name}: vuoro osuu vahvistettuun poissaoloon.");
                 Error(Day(a) < p.Start || Day(a) >= p.Start.AddDays(Math.Clamp(p.Weeks, 1, 12) * 7), $"{p.Name}: vuoro on suunnittelujakson ulkopuolella.");
                 valid.Add(a);
             }
             validAssignments[p.Id] = valid;
         }
         if (r.Errors.Count > 0) return r;
-        var all = validAssignments.Values.SelectMany(x => x).ToArray();
-        Ids(all.Select(a => a.Id), "Kaikkien listojen vuoromerkinnät");
+        Ids(validAssignments.Values.SelectMany(x => x).Select(a => a.Id), "Kaikkien listojen vuoromerkinnät");
+        var all = validAssignments.Values.SelectMany(x => x).Where(a => !Workflow.IsAbsent(s, a)).ToArray();
         foreach (var group in all.GroupBy(a => (a.EmployeeId, Day: Day(a))))
         {
             var shifts = group.ToArray();
@@ -227,12 +232,14 @@ public static class Planner
         }
         foreach (var p in s.Plans)
         {
-            var assignments = validAssignments[p.Id];
+            var assignments = validAssignments[p.Id].Where(a => !Workflow.IsAbsent(s, a)).ToList();
             foreach (var e in s.Employees)
             {
                 var mine = assignments.Where(a => a.EmployeeId == e.Id).ToArray();
                 var work = WorkHours(mine);
-                r.Hours.Add(new(p.Id, e.Id, work, 0, work, e.WeeklyHours * p.Weeks, work - e.WeeklyHours * p.Weeks));
+                var credit = s.Absences.Where(a => a.Active && a.EmployeeId == e.Id).SelectMany(a => a.Credits)
+                    .Where(c => c.Date >= p.Start && c.Date < p.Start.AddDays(p.Weeks * 7)).GroupBy(c => c.Date).Sum(g => g.Max(c => c.Hours));
+                r.Hours.Add(new(p.Id, e.Id, work, credit, work + credit, e.WeeklyHours * p.Weeks, work + credit - e.WeeklyHours * p.Weeks));
                 foreach (var a in mine.Where(a => !a.IsOff)) foreach (var b in all.Where(b => !b.IsOff && b.EmployeeId == e.Id && string.CompareOrdinal(a.Id, b.Id) < 0))
                     if (a.Start < b.End && b.Start < a.End && a.DepartmentId != b.DepartmentId)
                         r.Overlaps.Add(new(p.Id, e.Id, a.Id, b.Id, $"{e.Name}: päällekkäiset varaukset eri osastoilla ({a.Start:dd.MM. HH:mm}–{a.End:dd.MM. HH:mm})."));
