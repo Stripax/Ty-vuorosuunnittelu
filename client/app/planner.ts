@@ -1,14 +1,61 @@
 export type TargetRule = { code: string; target: number; weekday: number | null; date: string | null; notice: number | null; warning: number | null };
-export type Department = { id: string; name: string; description: string; arrangement: string; workingDays: number[]; notice: number | null; warning: number | null; targets: TargetRule[] };
+export type Department = { id: string; name: string; description: string; arrangement: string; workingDays: number[]; notice: number | null; warning: number | null; targets: TargetRule[]; allowedShiftCodes?: string[] | null };
 export type Employee = { id: string; name: string; homeDepartmentId: string; weeklyHours: number };
 export type ShiftType = { code: string; name: string; start: string; end: string; breakMinutes: number; isOff: boolean };
 export type Assignment = { id: string; employeeId: string; departmentId: string; code: string; start: string; end: string; breakMinutes: number; isOff: boolean };
-export type Plan = { id: string; name: string; start: string; weeks: number; assignments: Assignment[] };
-export type Workspace = { version: number; environment: string; thresholdMode: string; notice: number; warning: number; departments: Department[]; employees: Employee[]; shiftTypes: ShiftType[]; plans: Plan[] };
+export type Plan = { id: string; name: string; start: string; weeks: number; status: "inProgress" | "ready"; assignments: Assignment[] };
+export type Workspace = { version: number; environment: string; thresholdMode: string; notice: number; warning: number; departments: Department[]; employees: Employee[]; shiftTypes: ShiftType[]; plans: Plan[]; arrangements?: string[] };
 export type Report = { errors: string[]; staffing: { planId: string; departmentId: string; date: string; code: string; actual: number; target: number; level: string }[]; hours: { planId: string; employeeId: string; work: number; credit: number; total: number; target: number; difference: number }[]; overlaps: { planId: string; employeeId: string; firstId: string; secondId: string; message: string }[] };
 export const uid = () => crypto.randomUUID();
 export const weekdays = ["Ma", "Ti", "Ke", "To", "Pe", "La", "Su"];
 export const formatHours = (n: number) => n.toLocaleString("fi-FI", { maximumFractionDigits: 2 });
+export const planStatusLabel = (plan: Pick<Plan, "status">) => plan.status === "ready" ? "Valmis" : "Keskeneräinen";
+export type ShiftChoice = { code: string; departmentId: string; start?: string; end?: string };
+export type ShiftChoices = Record<string, ShiftChoice>;
+export const shiftChoicesKey = "vuorovahti.employeeShiftChoices.v1";
+export function readShiftChoices(storage: Pick<Storage, "getItem">): ShiftChoices {
+  try {
+    const data: unknown = JSON.parse(storage.getItem(shiftChoicesKey) ?? "{}");
+    if (!data || typeof data !== "object" || Array.isArray(data)) return {};
+    return Object.fromEntries(Object.entries(data).filter(([, value]) => value && typeof value === "object" && typeof value.code === "string" && typeof value.departmentId === "string"));
+  } catch { return {}; }
+}
+export function shiftDefaults(state: Workspace, employeeId: string, choices: ShiftChoices, departmentFilter = ""): ShiftChoice {
+  const remembered = choices[employeeId];
+  const home = state.employees.find(e => e.id === employeeId)?.homeDepartmentId;
+  const departmentId = state.departments.some(d => d.id === remembered?.departmentId) ? remembered.departmentId
+    : state.departments.find(d => d.id === (departmentFilter || home))?.id ?? state.departments[0]?.id ?? "";
+  const types = allowedShifts(state, departmentId);
+  return { code: types.some(t => t.code === remembered?.code) ? remembered.code : types[0]?.code ?? "", departmentId,
+    ...(remembered?.start && remembered?.end ? { start: remembered.start, end: remembered.end } : {}) };
+}
+export const defaultArrangements = ["Kaksivuoro", "Kolmivuoro", "Viisivuoro"];
+export function allowedShifts(state: Workspace, departmentId: string) {
+  const department = state.departments.find(d => d.id === departmentId);
+  if (!department) return [];
+  return state.shiftTypes.filter(t => department.allowedShiftCodes == null || department.allowedShiftCodes.includes(t.code));
+}
+export function replaceShift(state: Workspace, oldCode: string | undefined, type: ShiftType): Workspace {
+  if (state.shiftTypes.some(t => t.code === type.code && t.code !== oldCode)) throw new Error("Vuorokoodi on jo käytössä.");
+  const code = (value: string) => value === oldCode ? type.code : value;
+  return { ...state,
+    shiftTypes: (oldCode ? state.shiftTypes.map(t => t.code === oldCode ? type : t) : [...state.shiftTypes, type]).sort((a, b) => a.code.localeCompare(b.code)),
+    departments: state.departments.map(d => ({ ...d, targets: d.targets.map(t => ({ ...t, code: code(t.code) })), allowedShiftCodes: d.allowedShiftCodes?.map(code) ?? null })),
+    plans: state.plans.map(p => ({ ...p, assignments: p.assignments.map(a => ({ ...a, code: code(a.code) })) })),
+  };
+}
+export type SortBasis = "name" | "department" | "code";
+export type SortDirection = "default" | "ascending" | "descending";
+export function sortEmployees(employees: Employee[], state: Workspace, plan: Plan | undefined, date: string, basis: SortBasis, direction: SortDirection, departmentFilter = ""): Employee[] {
+  if (direction === "default") return employees;
+  const value = (e: Employee) => basis === "name" ? e.name : basis === "department" ? state.departments.find(d => d.id === e.homeDepartmentId)?.name ?? ""
+    : [...new Set(plan?.assignments.filter(a => a.employeeId === e.id && day(a) === date && (!departmentFilter || a.departmentId === departmentFilter)).map(a => a.code) ?? [])].sort().join(",");
+  return [...employees].sort((a, b) => {
+    const av = value(a), bv = value(b);
+    if (!av || !bv) return av ? -1 : bv ? 1 : 0;
+    return av.localeCompare(bv, "fi", { sensitivity: "base", numeric: true }) * (direction === "ascending" ? 1 : -1);
+  });
+}
 export function addDays(date: string, n: number) {
   const d = new Date(`${date.slice(0, 10)}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
@@ -23,7 +70,12 @@ export function day(a: Assignment) {
   const mins = (s: string) => Number(s.slice(11, 13)) * 60 + Number(s.slice(14, 16));
   return 1440 - mins(a.start) > mins(a.end) ? a.start.slice(0, 10) : a.end.slice(0, 10);
 }
-export function assignment(type: ShiftType, date: string, employeeId: string, departmentId: string): Assignment {
+export function assignment(type: ShiftType, date: string, employeeId: string, departmentId: string, manual?: { start: string; end: string }): Assignment {
+  if (!type.isOff) {
+    type = { ...type, start: type.start || manual?.start || "", end: type.end || manual?.end || "" };
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(type.start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(type.end) || type.start === type.end)
+      throw new Error("Anna vuorolle eri alku- ja loppuaika muodossa HH:mm.");
+  }
   let startDate = date;
   let endDate = date;
   if (!type.isOff && type.end < type.start) {

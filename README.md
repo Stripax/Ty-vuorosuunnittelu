@@ -2,7 +2,7 @@
 
 Suunnittelijan paikallinen testiversio sisältää työympäristön, osastojen, työntekijöiden ja vuorokoodien hallinnan, 1–12 viikon vuorolistan käsin muokkauksen sekä SQLite-tallennuksen. Henkilöstötavoitteet, päiväkohtaiset poikkeukset, vajausilmoitukset, yövuorot, palkattomat tauot ja päällekkäisyyksistä puhdistettu tuntiyhteenveto ovat mukana.
 
-Työntekijöiden kirjautuminen ja näkymät, toiveet, listojen luonnos- ja valmis-tilat, poissaolot ja tuntihyvitykset, sisäiset ilmoitukset sekä lepoaika- ja työpäivärajat kuuluvat seuraavaan toteutusvaiheeseen. Alla olevat vaatimukset kuvaavat myös näitä vielä toteuttamattomia ominaisuuksia.
+Listoilla on nyt tilat **Keskeneräinen** ja **Valmis**. Työympäristöihin kuuluu myös **Kaupat ja vähittäismyynti**. Työntekijöiden kirjautuminen ja näkymät, toiveet, listojen luonnostila, poissaolot ja tuntihyvitykset, sisäiset ilmoitukset sekä lepoaika- ja työpäivärajat kuuluvat seuraavaan toteutusvaiheeseen. Alla olevat vaatimukset kuvaavat myös näitä vielä toteuttamattomia ominaisuuksia.
 
 ## Käynnistä paikallisesti
 
@@ -25,17 +25,33 @@ npm run dev -- --hostname 127.0.0.1
 
 Avaa [Vuorovahti](http://127.0.0.1:3000). Palvelin toimii oletuksena osoitteessa http://localhost:5073. Käyttöliittymä välittää `/api`-pyynnöt palvelimelle. Tarvittaessa määritä käyttöliittymälle ympäristömuuttuja `PLANNER_API_URL` ennen käynnistystä.
 
-Tämä testiversio on yhden suunnittelijan paikallinen työtila ilman kirjautumista. Käytä kokeilutietoja. Tallennus tehdään **Tallenna muutokset** -painikkeella. Lomakkeen **Ota käyttöön** muuttaa työtilaa, mutta pysyvä tallennus tehdään erikseen. **Avaa tallennetut** palauttaa viimeisen tietokantaan tallennetun tilanteen; tallentamattomien muutosten hylkääminen varmistetaan.
+Tämä testiversio on yhden suunnittelijan paikallinen työtila ilman kirjautumista. Käytä kokeilutietoja. Tallennus tehdään **Tallenna muutokset** -painikkeella. Lomakkeen **Ota käyttöön** muuttaa työtilaa, mutta pysyvä tallennus tehdään erikseen. Tallennuksen tilateksti kertoo myös tallentamattomista muutoksista.
+
+**Avaa tallennetut** avaa valitsimen, jossa näkyvät tallennettujen listojen nimet, ajanjaksot ja Keskeneräinen/Valmis-tilat. Valitse avattava lista. Jos työtilassa on muutoksia, voit tallentaa ja avata, hylätä muutokset ja avata tai peruuttaa. Tallennus ja hylkääminen koskevat koko työtilan muutoksia, myös perustietoja. Valitsin ei ole saman listan aiempien versioiden historia.
+
+**Merkitse valmiiksi** tallentaa työtilan muutokset ja valitun listan Valmis-tilan samalla kertaa. Valmis lista pysyy valmiina myös muokattaessa; muokkaukset tallennetaan tavallisesti. **Palauta keskeneräiseksi** vaihtaa tilan ja tallentaa muutokset. Henkilöstövajaukset tai päällekkäisyyshuomautukset eivät estä valmiiksi merkitsemistä. Aiemmat listat avautuvat keskeneräisinä ilman tietojen poistamista.
+
+Jos palvelin on jo käynnissä, pysäytä se omasta terminaalista tai Visual Studiosta ja käynnistä uudelleen muutosten jälkeen. Näin myös palvelimen uudet tilat ja työympäristövaihtoehto tulevat käyttöön.
 
 ## Kokeile ensimmäiseksi
 
 1. Paina aloitusnäkymässä **Lisää esimerkkiosastot ja työntekijät**. Se lisää kokoonpanon (A/B/C: 15 henkilöä), maalauksen (A: 6, B: 3) ja kuusi kuvitteellista työntekijää. Henkilöstövajeet ovat esimerkissä tarkoituksellisia.
 2. Luo **Uusi lista** ja valitse aloituspäivä sekä 1–12 viikon kesto. Oletuskesto on kolme viikkoa.
-3. Lisää työvuoro työntekijän päiväsolusta. Osasto on oletuksena kotiosasto; osastosuodatinta käytettäessä valittuna on suodattimen osasto. Poista tai vaihda vuoro avaamalla sama solu (vaihto tehdään poistamalla vanha ja lisäämällä uusi).
+3. Lisää työvuoro työntekijän päiväsolusta. Ensimmäisen lisäyksen oletusosasto on kotiosasto tai osastosuodattimen osasto. Tämän jälkeen saman työntekijän viimeksi onnistuneesti lisätyn vuoron koodi ja osasto ovat oletuksena. Muisti on työntekijäkohtainen ja säilyy samalla selaimella myös sivun uudelleenavaamisen jälkeen (selaimen paikallinen tallennus). Varatussa solussa ei näy plusmerkkiä. Poista tai vaihda vuoro avaamalla sama solu (vaihto tehdään poistamalla vanha ja lisäämällä uusi).
 4. Kokeile samaan aikaan samaa työntekijää toiselle osastolle. Saat huomautuksen, mutta voit tallentaa. Tunnit lasketaan kerran, henkilöstö kummallekin osastolle.
 5. Tarkista **Henkilöstötilanne** ja **Tuntiyhteenveto**. Lisää Osastot-näkymässä viikonpäivä- ja päivämääräpoikkeuksia. Asetuksista voi vaihtaa ilmoitusrajojen yhteisen laskentatavan.
 6. Lisää maanantain soluun yövuoro C. Se alkaa sunnuntaina klo 22 ja päättyy maanantaina klo 06; todelliset päivät näkyvät solussa.
-7. Tallenna ja avaa tallennetut tiedot uudelleen tai käynnistä palvelin uudestaan. Tietojen pitää säilyä.
+7. Paina **Merkitse valmiiksi** ja avaa lista uudelleen **Avaa tallennetut** -valitsimesta. Valmis-tilan ja tietojen pitää säilyä myös palvelimen uudelleenkäynnistyksessä. Kokeile lisäksi **Palauta keskeneräiseksi** -painiketta.
+
+## Vuorokoodien ja osastojen uudet asetukset
+
+- **Asetukset → Vuorokoodit A–R → Muokkaa:** koodikirjaimen voi vaihtaa käyttämättömään kirjaimeen. Vaihto päivitetään kaikkien listojen vuoroihin, henkilöstötavoitteisiin ja osastojen koodivalikoimiin. Vanhojen vuorojen kellonajat ja tauot säilyvät. Oletusaikojen muokkaus vaikuttaa vain uusiin vuoroihin.
+- Jätä koodin molemmat oletusajat tyhjiksi, jos ajat annetaan työntekijälle vuoroa lisättäessä. Varsinaisessa vuorossa molemmat ajat ovat pakollisia. Kelloajat muistetaan työntekijäkohtaisesti samalla selaimella. Manuaalinen yövuoro kohdistuu päivälle samojen sääntöjen mukaan kuin tavallinen yövuoro.
+- **Asetukset → Vuorojärjestelyjen vaihtoehdot:** anna vaihtoehdot yksi nimi riville. Osaston lomake näyttää ne pudotusvalikossa. Muu-vaihtoehto avaa oman nimen tekstikentän. Nimet eivät automaattisesti määritä työpäiviä, vuoroja tai vuorokiertoa.
+- **Asetukset → Osastojen sallitut vuorot:** valitse kaikki vuorokoodit tai vain osastolla sallitut koodit. Osaston vaihtaminen vuoronlisäyksessä päivittää koodivalikon. Vanhat vuorot säilyvät, vaikka koodi ei enää olisi sallittu uusille vuoroille.
+- **Työvuorolista → Työntekijöittäin:** valitse rivien järjestysperusteeksi nimi, kotiosasto tai vuorokoodi sekä nouseva, laskeva tai oletusjärjestys. Vuorokoodin perusteella järjestettäessä valitaan myös päivä. Tyhjät päivät ovat viimeisinä molemmissa suunnissa. Oletus palauttaa alkuperäisen lisäysjärjestyksen.
+
+Kaikki asetusten ja koodien muutokset tallennetaan lopuksi **Tallenna muutokset** -painikkeella.
 
 ## Tallennus ja testit
 
@@ -51,6 +67,15 @@ npm run build
 ```
 
 Rajapintatesti käynnistää oman palvelimen vapaaseen porttiin ja käyttää erillistä tietokantaa hakemistossa `tests/.artifacts`. Se ei muuta varsinaisen sovelluksen tietoja. Laskentaoletukset ja vaiheistus on kirjattu [suunnitelmaan](SUUNNITELMA.md).
+
+Jos käynnissä oleva palvelin lukitsee tavallisen käännöskansion, testikäännöksen voi tehdä erilliseen hakemistoon:
+
+```powershell
+dotnet build backend/backend.csproj -o tests/.artifacts/backend
+./tests/api-smoke.ps1 -BackendDll tests/.artifacts/backend/backend.dll
+```
+
+Erillinen käyttöliittymän kokeilu voi tarvittaessa käyttää omaa käännöshakemistoa ympäristömuuttujalla `PLANNER_DIST_DIR` (esimerkiksi `.next-qa`) ja erillistä palvelinta muuttujalla `PLANNER_API_URL`. Tavallinen käynnistys käyttää edelleen `.next`-hakemistoa ja porttia 5073.
 
 # Ongelma
 

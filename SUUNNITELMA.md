@@ -1,6 +1,6 @@
 # Työvuorosuunnittelusovelluksen suunnitelma
 
-Päivitetty: 30.11.2026
+Päivitetty: 2.12.2026
 
 ## Sovittu työjärjestys
 
@@ -21,6 +21,7 @@ Sovellus helpottaa käsin tehtävää työvuorosuunnittelua. Nykyisen työn suur
 - Käyttäjä valitsee yhden työympäristön seuraavista vaihtoehdoista:
   - Tehdas ja tuotantolaitokset.
   - Sairaalat ja terveydenhuolto.
+  - Kaupat ja vähittäismyynti.
   - Muu.
 - Vuorojen pituudet sekä alkamis- ja päättymisajat ovat määriteltävissä.
 - Vuorojärjestelyksi voi valita kaksivuoron (aamu ja ilta), kolmivuoron (myös yö), viisivuoron (myös viikonloput työpäiviä) tai käyttäjän itse määrittelemän muun järjestelyn.
@@ -41,7 +42,9 @@ Sovellus helpottaa käsin tehtävää työvuorosuunnittelua. Nykyisen työn suur
 - Yön yli jatkuvat vuorot ovat mahdollisia.
 - Työvuorolistassa näkyy käytettyjen koodien selite.
 - Vuorokoodit ovat työympäristökohtaisia. Kullakin koodilla on vain yksi merkitys työympäristössä, joten esimerkiksi A tarkoittaa samaa kaikilla sen osastoilla.
-- Myöhempien koodimuutosten vaikutus jo laadittuihin listoihin tarkennetaan myöhemmin.
+- Vuorokoodin kirjaimen voi vaihtaa käyttämättömään A–R-koodiin. Vaihto päivitetään myös kaikkien tallennettujen listojen vuoromerkintöihin, henkilöstötavoitteisiin ja osastojen sallittuihin koodeihin. Vuoromerkintöjen kellonajat ja tauot säilyvät ennallaan.
+- Vuorokoodin molemmat oletusajat voidaan jättää tyhjiksi. Tällöin alku- ja loppuaika syötetään vuoroa työntekijälle lisättäessä. Vain yhden oletusajan tyhjentäminen ei ole sallittua. Varsinaisella työvuorolla on aina molemmat ajat.
+- Manuaalisiin vuoroihin sovelletaan samoja yövuorojen kohdistus-, päällekkäisyys-, tauko- ja tuntilaskentasääntöjä kuin muihin työvuoroihin.
 
 ### Osastot ja työntekijät
 
@@ -50,9 +53,11 @@ Sovellus helpottaa käsin tehtävää työvuorosuunnittelua. Nykyisen työn suur
 - Vuorojärjestely määritellään osastokohtaisesti: samassa työympäristössä voi olla esimerkiksi sekä kaksi- että kolmivuorossa toimivia osastoja.
 - Esimerkki: tehdasympäristön kokoonpano-osasto toimii kolmivuorossa, jokaisen vuoron tavoite on 15 työntekijää ja kuvaus on laitteiden kasaus ja kokoonpano.
 - Esimerkki: saman ympäristön maalausosasto toimii kaksivuorossa, aamuvuoron tavoite on 6 ja iltavuoron 3 työntekijää ja kuvaus on laitteiden maalaus.
-- Ensimmäisessä versiossa jokainen työntekijä voi työskennellä jokaisella osastolla ja missä tahansa vuorossa. Osasto- tai vuorokohtaisia työntekijärajoituksia ei vielä lisätä.
+- Jokainen työntekijä voi työskennellä jokaisella osastolla sen sallimissa vuorokoodeissa. Työntekijäkohtaisia osasto- tai vuororajoituksia ei vielä lisätä.
 - Ensimmäisessä versiossa ei huomioida osaamisvaatimuksia.
 - Työntekijällä on kotiosasto, jota käytetään vuoroa suunniteltaessa oletusosastona. Kotiosasto ei rajoita työskentelyä muilla osastoilla.
+- Työympäristön asetuksissa ylläpidetään osaston vuorojärjestelyvalikon vaihtoehtoja. Muu on aina mukana ja avaa käsin kirjoitettavan nimen. Vaihtoehdot ovat kuvaavia nimiä eivätkä ohjaa työpäiviä, vuorokoodeja tai automaattista vuorokiertoa. Aiemmat osastojen nimet säilyvät, vaikka valikon vaihtoehtoja muutettaisiin.
+- Asetuksissa määritellään osastolle kaikki vuorokoodit tai vain valitut vuorokoodit. Rajaus koskee uusia lisäyksiä; aiemmat vuorot ja henkilöstötavoitteet säilyvät. Tyhjä valikoima estää uudet vuoronlisäykset. Vanhoilla osastoilla kaikki koodit ovat oletuksena sallittuja.
 
 ### Työntekijöiden vuorotoiveet
 
@@ -60,6 +65,20 @@ Sovellus helpottaa käsin tehtävää työvuorosuunnittelua. Nykyisen työn suur
 - Suunnittelija saa poiketa toiveista, jos vuorojen suunnittelu ei onnistu niiden puitteissa.
 - Käsittelemättömät toiveet eivät ole ehdottomia työskentelyesteitä. Hyväksytyn vapaan vaikutus työvuoroon lisäämiseen kuvataan poissaolojen kohdalla, mukaan lukien yön yli jatkuvien vuorojen poikkeus.
 - Työntekijä voi ehdottaa muutoksia myös valmiiseen listaan. Suunnittelijan on hyväksyttävä tai hylättävä jokainen muutosehdotus. Ehdotettu muutos näkyy valmiissa listassa vasta hyväksymisen jälkeen; hylätty ehdotus ei muuta listaa.
+
+### Vuorojen lisäämisen käyttökokemus
+
+- Vuoronlisäysikkuna muistaa työntekijäkohtaisesti viimeksi onnistuneesti lisätyn vuoron koodin ja osaston sekä viimeksi annetut manuaaliset kellonajat. Valinnat säilyvät myös sivun uudelleenavaamisen jälkeen. Toteutuksessa muisti tallennetaan selaimen paikalliseen tallennukseen. Kiinteäaikaisen vuoron lisääminen ei tyhjennä aiemmin muistettuja manuaalisia aikoja.
+- Muistetut valinnat ohittavat oletukset ja osastosuodattimen valinnan. Jos muistettua koodia tai osastoa ei enää ole tai koodi ei ole osastolle sallittu, käytetään kelvollista oletusta. Osaston vaihtaminen päivittää vuorokoodivalikon heti. Koodikirjaimen vaihto päivittää saman selaimen muistivalinnat.
+- Peruuttaminen tai epäonnistunut vuoronlisäys ei päivitä muistia.
+- Vuorotaulukon plusmerkki näytetään vain tyhjässä solussa. Varatun solun vuoroa voi muokata klikkaamalla solua, mutta plusmerkkiä ei näytetä edes hiiren ollessa solun tai vuoron päällä.
+
+### Vuorotaulukon rivijärjestys
+
+- Järjestysperusteeksi voi valita työntekijän nimen, kotiosaston tai erikseen valitun päivän vuorokoodit.
+- Suunnaksi voi valita nousevan, laskevan tai oletusjärjestyksen. Oletus palauttaa työntekijöiden alkuperäisen lisäysjärjestyksen. Tasatuloksissa alkuperäinen järjestys säilyy.
+- Nimissä käytetään suomenkielistä aakkosjärjestystä. Jos valittuna päivänä on useita koodeja, ne yhdistetään aakkosjärjestyksessä vertailua varten. Tyhjät päivät sijoittuvat viimeisiksi sekä nousevassa että laskevassa järjestyksessä.
+- Järjestäminen muuttaa vain rivien esitystä; vuoromerkinnät tai tallennettu työntekijäjärjestys eivät muutu. Järjestysvalinta palautuu oletukseen sivun uudelleenavaamisessa.
 
 ### Päiväkohtainen vuororaja ja päällekkäisyydet
 
@@ -144,8 +163,18 @@ Sovellus helpottaa käsin tehtävää työvuorosuunnittelua. Nykyisen työn suur
 | Valmis | Vuorolista on valmis käyttöön ja työntekijöiden nähtävissä. |
 
 - Suunnittelija voi muokata myös valmista listaa.
+- Valmis-tila säilyy listaa muokattaessa. Muokkaukset näkyvät tallentamattomina muutoksina, kunnes ne tallennetaan.
+- Testiversioon on toteutettu tilat Keskeneräinen (suunnittelu) ja Valmis. Uusi lista on keskeneräinen. Luonnos ja työntekijätoiminnot jäävät seuraavaan vaiheeseen.
+- Merkitse valmiiksi -painike tallentaa samalla työtilan muutokset ja valitun listan tilan. Palauta keskeneräiseksi -painike palauttaa listan tilan ja tallentaa muutokset.
 - Työntekijän valmiiseen listaan ehdottamat muutokset edellyttävät suunnittelijan hyväksyntää ennen kuin ne tulevat listaan.
-- Tilojen vaihtamisen oikeudet ja mahdollisuus palauttaa lista aiempaan tilaan sovitaan myöhemmin. Valmiin listan muutoksista ilmoitetaan sovelluksen sisällä.
+- Suunnittelija vaihtaa testiversion Keskeneräinen/Valmis-tiloja. Luonnos-tilaan liittyvät siirtymät ja oikeudet tarkennetaan sen toteutusvaiheessa. Valmiin listan muutosten sisäiset ilmoitukset lisätään työntekijätoimintojen yhteydessä.
+
+### Tallennettujen listojen avaaminen ja tallennuksen tilateksti
+
+- Avaa tallennetut -painike avaa valintaikkunan, jossa listataan tietokantaan tallennettujen vuorolistojen nimet, ajanjaksot ja Keskeneräinen/Valmis-merkinnät. Lista avataan valitsemalla se. Kyseessä ovat erilliset listat, eivät saman listan tallennushistorian versiot.
+- Jos työtilassa on tallentamattomia muutoksia, listan avaamiseen tarjotaan Tallenna ja avaa, Hylkää muutokset ja avaa sekä Peruuta. Toiminto koskee koko työtilaa, myös perustietojen muutoksia.
+- Tallennuksen tilateksti näytetään myös tallentamattomien muutosten aikana. Tallennuksen aikana näytetään Tallennetaan… ja onnistumisen jälkeen tallennuksen vahvistus.
+- Käyttäjä antoi luvan poistaa vanhat testivuorot tarvittaessa. Poistamista ei tarvittu: vanhat listat saavat puuttuvan tilan oletusarvoksi Keskeneräinen. Varsinaisen sovelluksen testitietoja tai perustietoja ei poistettu.
 
 ### Ensimmäinen versio ja jatkokehitys
 
@@ -178,7 +207,7 @@ Nämä ovat toteutuksessa tehtyjä ratkaisuja, eivät käyttäjän erikseen hyv�
 - Sovellus on paikallinen yhden suunnittelijan työtila ilman kirjautumista. Next.js välittää kutsut .NET-rajapinnalle, joka validoi ja laskee tiedot.
 - SQLiteen tallennetaan Dapperilla koko työtila yhtenä JSON-kokonaisuutena, mukana listat ja perustiedot. Versiotarkistus estää eri ikkunoiden vanhentuneiden tallennusten tekemän ylikirjoituksen.
 - Tallennus on käyttäjän käynnistämä. Tallentamattomista muutoksista ilmoitetaan ja sivulta poistuttaessa pyydetään selaimen vahvistus.
-- Vuorokoodin kellonajat, tauko ja vapaa/työ-tyyppi kopioidaan vuoromerkinnälle. Koodimuutokset koskevat uusia vuoroja ja vanhat merkinnät säilyttävät aikansa.
+- Vuorokoodin kellonajat, tauko ja vapaa/työ-tyyppi kopioidaan vuoromerkinnälle. Oletusaikojen muutokset koskevat uusia vuoroja ja vanhat merkinnät säilyttävät aikansa. Koodikirjaimen vaihto päivittää myös vanhojen merkintöjen kirjaimen, kuten yllä on sovittu.
 - Yhden vuoron päiväkohtainen raja käyttää vuoron kohdistuspäivää. Poikkeuksena eri osastojen ajallisesti päällekkäiset työvaraukset sallitaan. Saman osaston tuplavaraus tai kaksi erillistä saman päivän työvuoroa estetään. Vapaakoodi ei ole hyväksytty poissaolohakemus.
 - Suunnittelujakson sisältö määräytyy kohdistuspäivästä: vuoron todellinen alku tai loppu voi ulottua jakson ulkopuolelle. Päiväkohtainen vuororaja tarkistetaan myös eri tallennettujen listojen välillä.
 - Työntekijän tunnit lasketaan päällekkäisten aikavälien yhdisteestä. Palkaton tauko jaetaan laskennassa tasaisesti vuoron ajalle; päällekkäisissä varauksissa käytetään kulloinkin suurinta palkallista osuutta. Tulos pyöristetään kahteen desimaaliin.
@@ -186,16 +215,18 @@ Nämä ovat toteutuksessa tehtyjä ratkaisuja, eivät käyttäjän erikseen hyv�
 - Henkilöstötavoitteen etusija on sovitusti päivämäärä, viikonpäivä, perustavoite. Viikonpäivä- ja perustavoitteet koskevat osaston valittuja työpäiviä; päivämääräpoikkeus voi avata myös muun päivän. Tavoite määritellään vuorokoodille.
 - Ilmoitusrajat periytyvät henkilöstötavoiteriviltä osastolle ja edelleen ympäristön oletuksiin. Varoitus syrjäyttää huomautuksen. Oletuksena huomautusraja on 2 ja varoitusraja 4 puuttuvaa henkilöä. Molempien tapa vaihdetaan ympäristön asetuksista kerralla.
 - Vuorojärjestely tallennetaan osaston kuvaukseksi. Suunnittelija määrittelee käytettävien vuorojen tavoitteet ja työpäivät erikseen; nimi ei luo automaattista vuorokiertoa.
+- Osastorajoituksen palvelinvalidointi vertaa työtilaa aiemmin tallennettuun tilanteeseen. Vanha samana säilynyt vuoro sallitaan. Rajoitusmuutoksen mukana voidaan tallentaa myös aiemman valikoiman aikana lisätyt, vielä tallentamattomat vuorot. Uusien vuorojen käyttöliittymävalinnat rajautuvat heti osaston nykyiseen valikoimaan.
 - Esimerkkitiedot lisätään vain käyttäjän painikkeesta. Niissä on suunnittelukeskustelun kaksi osastoa ja kuusi kuvitteellista työntekijää, joten esimerkki sisältää tarkoituksellisia henkilöstövajeita.
 - Poissaolojen hyvityssarake näyttää tässä osakokonaisuudessa nollaa. Poissaolot ja niiden hyvitykset, työntekijätoiminnot, ilmoitukset sekä lepoaika- ja työpäivärajat lisätään seuraavassa vaiheessa.
 
 ### Tarkistukset
 
-- Laskentasäännöt: 26 automaattista tarkistusta.
-- Käyttöliittymän päivämäärä- ja vuoromerkintäapuohjelmat: 5 testiä.
-- HTTP-rajapinta: tallennus, validointi, rinnakkaistallennuksen esto ja SQLite-tietojen säilyminen palvelimen uudelleenkäynnistyksessä (10 tarkistusta erillisessä testitietokannassa).
+- Laskentasäännöt, tilat, vuorojärjestelyt, tyhjät oletusajat ja osastorajoitusten validointi: 42 automaattista tarkistusta.
+- Käyttöliittymän päivämäärä-, vuoromerkintä-, valintamuisti-, koodinvaihto- ja rivijärjestysapuohjelmat: 14 testiä.
+- HTTP-rajapinta: tallennus, validointi, rinnakkaistallennuksen esto, tilojen vaihtaminen, vanhojen vuorojen säilyttäminen osastorajoituksissa, manuaaliset ajat ja koodinvaihto sekä tietojen säilyminen palvelimen uudelleenkäynnistyksessä (19 tarkistusta erillisessä testitietokannassa).
 - Next.js-tuotantokäännös ja TypeScript-tarkistus.
-- Selaimen visuaalinen tarkastus jäi tekemättä: selaintyökalu palautti yhteysvirheen ja Windowsin selaimen ohjaus pysähtyi puuttuvaan URL-käytäntöjen tukeen. Käyttöliittymä vaatii käyttäjän kokeilun ja visuaalisen palautteen.
+- Selainkokeilu onnistui 2.12.2026 erillisellä palvelimella ja testitietokannalla. Tarkistettiin tilateksti, listavalitsin, kaksi eri listaa ja tilamerkinnät, valmiiksi merkitseminen ja palautus, valmiin listan muokattavuus, työntekijäkohtaiset vuorovalinnat myös sivun uudelleenavaamisen jälkeen, plusmerkin puuttuminen varatusta solusta sekä uuden työympäristön valinta ja tallennus. Listavalitsimen peruuttaminen, tallennus ennen avaamista ja muutosten hylkääminen kokeiltiin myös.
+- Seuraavassa selainkokeilussa testattiin nimen, kotiosaston ja päivän koodien mukainen järjestäminen, molemmat suunnat ja oletusjärjestykseen palauttaminen; koodin A vaihtaminen E:ksi vanhat ajat säilyttäen; molempien oletusaikojen tyhjentäminen; manuaalinen yövuoro ja 30 minuutin tauko; aikojen muistaminen myös uudelleenavauksessa ja erikseen toisella työntekijällä; osaston valikoiman rajaaminen sekä vanhan kielletyn koodin säilyminen; oma vuorojärjestelyvaihtoehto ja Muu-tekstikenttä.
 
 ## README.md-tiedoston muut lähtötiedot, jotka vielä vahvistetaan
 

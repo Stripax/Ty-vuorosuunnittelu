@@ -7,6 +7,7 @@ public sealed class Workspace
     public string ThresholdMode { get; set; } = "people";
     public int Notice { get; set; } = 2;
     public int Warning { get; set; } = 4;
+    public List<string> Arrangements { get; set; } = ["Kaksivuoro", "Kolmivuoro", "Viisivuoro"];
     public List<Department> Departments { get; set; } = [];
     public List<Employee> Employees { get; set; } = [];
     public List<ShiftType> ShiftTypes { get; set; } = [
@@ -27,6 +28,7 @@ public sealed class Department
     public int? Notice { get; set; }
     public int? Warning { get; set; }
     public List<TargetRule> Targets { get; set; } = [];
+    public List<string>? AllowedShiftCodes { get; set; }
 }
 public sealed class TargetRule
 {
@@ -59,6 +61,7 @@ public sealed class Plan
     public string Name { get; set; } = "";
     public DateOnly Start { get; set; }
     public int Weeks { get; set; } = 3;
+    public string Status { get; set; } = "inProgress";
     public List<Assignment> Assignments { get; set; } = [];
 }
 // Snapshot times and breaks protect existing lists from subsequent code edits.
@@ -119,7 +122,7 @@ public static class Planner
         int Limit(int n) => mode == "percent" ? (int)Math.Ceiling(target * n / 100m) : n;
         return deficit >= Limit(warning) ? "warning" : deficit >= Limit(notice) ? "notice" : "ok";
     }
-    public static Report Evaluate(Workspace s)
+    public static Report Evaluate(Workspace s, Workspace? persisted = null)
     {
         var r = new Report();
         void Error(bool condition, string message) { if (condition) r.Errors.Add(message); }
@@ -130,8 +133,12 @@ public static class Planner
             || s.ShiftTypes.Any(t => t is null || t.Code is null || t.Name is null)
             || s.Plans.Any(p => p is null || p.Id is null || p.Name is null || p.Assignments is null || p.Assignments.Any(a => a is null || a.Id is null)))
         { r.Errors.Add("Perustiedoissa on puuttuva tietue tai pakollinen kenttä."); return r; }
-        Error(!new[] { "Tehdas ja tuotantolaitokset", "Sairaalat ja terveydenhuolto", "Muu" }.Contains(s.Environment), "Valitse työympäristö.");
+        Error(!new[] { "Tehdas ja tuotantolaitokset", "Sairaalat ja terveydenhuolto", "Kaupat ja vähittäismyynti", "Muu" }.Contains(s.Environment), "Valitse työympäristö.");
         Error(s.ThresholdMode is not ("people" or "percent"), "Tuntematon ilmoitusrajojen tapa.");
+        Error(s.Arrangements is null || s.Arrangements.Any(string.IsNullOrWhiteSpace)
+            || s.Arrangements.Any(x => x.Trim().Equals("Muu", StringComparison.OrdinalIgnoreCase))
+            || s.Arrangements.Distinct(StringComparer.OrdinalIgnoreCase).Count() != s.Arrangements.Count,
+            "Vuorojärjestelyjen nimien pitää olla yksilöllisiä. Muu on erillinen vakiovaihtoehto.");
         bool InvalidLimits(int n, int w) => n < 1 || w < n || (s.ThresholdMode == "percent" && w > 100);
         Error(InvalidLimits(s.Notice, s.Warning), "Ilmoitusrajojen pitää olla positiivisia ja varoitusrajan vähintään huomautusraja (prosenteissa enintään 100).");
         void Ids(IEnumerable<string> ids, string kind) {
@@ -143,6 +150,10 @@ public static class Planner
         foreach (var t in s.ShiftTypes)
         {
             Error(t.Code.Length != 1 || t.Code[0] < 'A' || t.Code[0] > 'R' || string.IsNullOrWhiteSpace(t.Name), "Vuorokoodin pitää olla A–R ja sillä pitää olla nimi.");
+            if (!t.IsOff && string.IsNullOrEmpty(t.Start) && string.IsNullOrEmpty(t.End)) {
+                Error(t.BreakMinutes < 0 || t.BreakMinutes >= 1440, $"{t.Code}: tarkista palkaton tauko.");
+                continue;
+            }
             if (!TimeOnly.TryParseExact(t.Start, "HH:mm", out var start) || !TimeOnly.TryParseExact(t.End, "HH:mm", out var end))
                 r.Errors.Add($"{t.Code}: tarkista kellonajat.");
             else if (!t.IsOff) {
@@ -155,6 +166,8 @@ public static class Planner
         {
             if (d.Targets is null || d.WorkingDays is null) { r.Errors.Add("Osaston asetukset puuttuvat."); continue; }
             Error(string.IsNullOrWhiteSpace(d.Name), "Osaston nimi puuttuu.");
+            Error(string.IsNullOrWhiteSpace(d.Arrangement), $"{d.Name}: vuorojärjestelyn nimi puuttuu.");
+            Error(d.AllowedShiftCodes is not null && (d.AllowedShiftCodes.Distinct().Count() != d.AllowedShiftCodes.Count || d.AllowedShiftCodes.Any(code => !s.ShiftTypes.Any(t => t.Code == code))), $"{d.Name}: sallituissa vuoroissa on tuntematon tai toistuva koodi.");
             Error(d.WorkingDays.Any(x => x < 1 || x > 7), $"{d.Name}: virheellinen viikonpäivä.");
             Error(InvalidLimits(d.Notice ?? s.Notice, d.Warning ?? s.Warning), $"{d.Name}: tarkista ilmoitusrajat.");
             Error(d.Targets.GroupBy(t => (t.Code, t.Weekday, t.Date)).Any(g => g.Count() > 1), $"{d.Name}: sama henkilöstötavoite on määritelty useasti.");
@@ -172,6 +185,7 @@ public static class Planner
         {
             var invalidPlan = string.IsNullOrWhiteSpace(p.Name) || p.Weeks < 1 || p.Weeks > 12 || p.Start.Year < 2000 || p.Start.Year > 2099;
             Error(invalidPlan, "Listan nimi, aloituspäivä (2000–2099) tai kesto (1–12 viikkoa) on virheellinen.");
+            Error(p.Status is not ("inProgress" or "ready"), $"{p.Name}: listan tilan pitää olla keskeneräinen tai valmis.");
             if (invalidPlan) continue;
             if (p.Assignments is null) { r.Errors.Add("Listan vuorot puuttuvat."); continue; }
             Ids(p.Assignments.Select(a => a.Id), "Vuoromerkinnät");
@@ -184,6 +198,16 @@ public static class Planner
                     || !s.ShiftTypes.Any(t => t.Code == a.Code) || a.Start.Kind != DateTimeKind.Unspecified || a.End.Kind != DateTimeKind.Unspecified;
                 Error(bad, $"{p.Name}: vuoromerkinnän tiedot ovat virheelliset.");
                 if (bad) continue;
+                var department = s.Departments.First(d => d.Id == a.DepartmentId);
+                var historical = persisted?.Plans.SelectMany(x => x.Assignments).Any(old => old.Id == a.Id && old.EmployeeId == a.EmployeeId
+                    && old.DepartmentId == a.DepartmentId && old.Start == a.Start && old.End == a.End && old.BreakMinutes == a.BreakMinutes && old.IsOff == a.IsOff) ?? false;
+                // A policy change and pre-existing unsaved bookings may be saved together.
+                // Subsequent additions are checked against the now-persisted policy too.
+                var previousDepartment = persisted?.Departments.FirstOrDefault(d => d.Id == a.DepartmentId);
+                var policyChanged = previousDepartment is not null && (previousDepartment.AllowedShiftCodes is null
+                    ? department.AllowedShiftCodes is not null : department.AllowedShiftCodes is null || !previousDepartment.AllowedShiftCodes.ToHashSet().SetEquals(department.AllowedShiftCodes));
+                var permittedBeforePolicyChange = policyChanged && (previousDepartment!.AllowedShiftCodes is null || previousDepartment.AllowedShiftCodes.Contains(a.Code));
+                Error(!historical && !permittedBeforePolicyChange && department.AllowedShiftCodes is not null && !department.AllowedShiftCodes.Contains(a.Code), $"{department.Name}: vuorokoodi {a.Code} ei ole sallittu uusille vuoroille.");
                 Error(Day(a) < p.Start || Day(a) >= p.Start.AddDays(Math.Clamp(p.Weeks, 1, 12) * 7), $"{p.Name}: vuoro on suunnittelujakson ulkopuolella.");
                 valid.Add(a);
             }
