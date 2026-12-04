@@ -20,6 +20,7 @@ public sealed class Workspace
     public List<WorkRequest> Requests { get; set; } = [];
     public List<Absence> Absences { get; set; } = [];
     public List<Notice> Notifications { get; set; } = [];
+    public List<Rotation> Rotations { get; set; } = [];
 }
 public sealed class Department
 {
@@ -27,6 +28,7 @@ public sealed class Department
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
     public string Arrangement { get; set; } = "Kolmivuoro";
+    public string RotationId { get; set; } = "";
     public List<int> WorkingDays { get; set; } = [1, 2, 3, 4, 5];
     public int? Notice { get; set; }
     public int? Warning { get; set; }
@@ -48,6 +50,8 @@ public sealed class Employee
     public string Name { get; set; } = "";
     public string HomeDepartmentId { get; set; } = "";
     public decimal WeeklyHours { get; set; } = 37.5m;
+    public DateOnly? RotationStart { get; set; }
+    public int RotationOffset { get; set; }
 }
 public sealed class ShiftType
 {
@@ -151,6 +155,7 @@ public static class Planner
         }
         Ids(s.Departments.Select(d => d.Id), "Osastot"); Ids(s.Employees.Select(e => e.Id), "Työntekijät");
         Ids(s.ShiftTypes.Select(t => t.Code), "Vuorokoodit"); Ids(s.Plans.Select(p => p.Id), "Listat");
+        r.Errors.AddRange(AutoPlanner.ValidateRotations(s));
         foreach (var t in s.ShiftTypes)
         {
             Error(t.Code.Length != 1 || t.Code[0] < 'A' || t.Code[0] > 'R' || string.IsNullOrWhiteSpace(t.Name), "Vuorokoodin pitää olla A–R ja sillä pitää olla nimi.");

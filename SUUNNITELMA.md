@@ -1,6 +1,6 @@
 # Työvuorosuunnittelusovelluksen suunnitelma
 
-Päivitetty: 2.12.2026
+Päivitetty: 4.12.2026
 
 ## Sovittu työjärjestys
 
@@ -181,8 +181,8 @@ Sovellus helpottaa käsin tehtävää työvuorosuunnittelua. Nykyisen työn suur
 ### Ensimmäinen versio ja jatkokehitys
 
 - Ensimmäinen versio helpottaa käsin suunnittelua.
-- Automaattinen vuorojen muodostaminen lisätään myöhemmin; se ei kuulu ensimmäiseen versioon.
-- Automaation toteutustapa ja mahdollinen tekoälyn käyttö ratkaistaan myöhemmin.
+- Alkuperäistä rajausta laajennettiin 4.12.2026: viikoittaiseen vuorokiertoon perustuva automaattisuunnittelu kuuluu nyt toteutukseen.
+- Automaattisuunnittelu toteutetaan palvelimen sääntöpohjaisena ehdotuksena ilman ulkoista tekoälypalvelua.
 - Osaamisvaatimukset sekä työntekijöiden osasto- ja vuorokohtaiset työskentelyrajoitukset ovat mahdollisia jatkokehityskohteita, jos projektin aikataulu sallii. Ne eivät kuulu ensimmäisen version vaatimuksiin.
 - Vapaat, lomat ja sairauspoissaolot käsittelyineen kuuluvat ensimmäiseen versioon.
 
@@ -196,7 +196,7 @@ Käyttäjä on antanut luvan ensimmäisen testiversion toteutukseen suunnitelman
 
 1. Ensimmäinen testattava kokonaisuus: työympäristön, osastojen, työntekijöiden, kotiosastojen ja vuorokoodien asetukset; 1–12 viikon listan käsin muokkaus, tallennus ja uudelleen avaaminen; henkilöstötavoitteet, vajausilmoitukset, yövuorojen esitys sekä tuntiyhteenveto työvuoroista.
 2. Täydennetään työntekijän näkymät, listan tilat, toiveet ja muutosehdotusten hyväksyminen, poissaolot ja tuntihyvitykset, sisäiset ilmoitukset sekä lepoaika- ja työpäivärajat. Nämä säilyvät ensimmäisen version vaatimuksina.
-3. Käyttäjä kokeilee kokonaisuutta, ja työnkulkuja sekä käyttöliittymää korjataan palautteen perusteella. Automaattinen suunnittelu ja muut sovitut jatkokehityskohteet tulevat myöhemmin.
+3. Käyttäjä kokeilee kokonaisuutta, ja työnkulkuja sekä käyttöliittymää korjataan palautteen perusteella. Automaattinen suunnittelu on lisätty tämän jälkeen käyttäjän hyväksymällä laajennuksella; muut jatkokehityskohteet säilyvät.
 
 Ensimmäisen testattavan kokonaisuuden tarkistukset: käyttäjä voi luoda esimerkin kokoonpano- ja maalausosastot, laatia ja avata tallennetun listan, nähdä vuorokohtaiset henkilöstömäärät ja vajausilmoitukset sekä tarkistaa yövuoron kohdistuksen ja päällekkäisten tuntien laskemisen vain kerran.
 
@@ -272,3 +272,33 @@ Käyttäjä hyväksyi toteutuksen sanomalla ”Tee suunnitellut muutokset”. Al
 - Palvelin omistaa pyyntöjen, poissaolojen ja ilmoitusten tiedot: tavallinen koko työtilan tallennus ei voi korvata käsittelyhistoriaa. Testivalitsimien rinnalle tarvittava varsinainen kirjautuminen ja palvelimen käyttöoikeussuojaus jäävät jatkokehitykseen.
 
 Tarkistukset tässä vaiheessa: 74 laskenta- ja työnkulkutarkistusta, 14 käyttöliittymän apufunktiotestiä, aiemmat 19 HTTP-tarkistusta sekä 27 uutta HTTP-tarkistusta. Selainkokeilussa testattiin roolin ja henkilön vaihto, lomatoiveen lähetys ja hyväksyntä, sairausjakson korjaus ja kuittaus, vuorotoiveen hyväksyminen, vuoronvaihdon koko suostumus- ja hyväksyntäketju, vaihtuneiden vuorojen näkyminen sekä ilmoituksen lukukuittaus. Testit käyttivät erillistä tietokantaa. Pyyntöjen, päätösten, poissaolojen, ilmoitusten ja vuorojen säilyminen varmistettiin myös palvelimen uudelleenkäynnistyksessä. Tuotantokäännös ja sovelluskoodin ESLint-tarkistus onnistuivat.
+
+## Pyyntöjen automaattinen päivitys 4.12.2026
+
+- Suunnittelijan laskuri ja käsittelyjono tarkistetaan automaattisesti viiden sekunnin välein sekä palattaessa selainvälilehdelle. Taustalla oleva piilotettu välilehti ei tee määräaikaistarkistuksia.
+- Jos työtilassa on tallentamattomia muutoksia, vain pyynnöt ja ilmoitukset päivittyvät. Vuorot, asetukset ja tallennuksen alkuperäinen versionumero säilyvät. Rinnakkaistallennuksen tarkistus jää voimaan.
+- Tallennuksen aikana taustahaku keskeytetään. Yhteyskatkon jälkeen haku yritetään uudelleen seuraavalla tarkistuksella. Päivitä pyynnöt -painike säilyy käytettävissä.
+
+## Poissaolojen väri 4.12.2026
+
+Sairauspoissaolon, loman ja vapaan merkinnöissä käytetään vaaleanpunaista taustaa, tummanpunaista tekstiä ja punaista reunaa. Sama väri koskee suunnittelijan ja työntekijän listoja sekä vapaakoodien selitteitä. Väri määräytyy vapaa/poissaolo-tyypistä eikä koodikirjaimesta, joten se säilyy koodia vaihdettaessa. Työntekijöille syy pysyy piilossa Poissa-merkinnän takana.
+
+## Automaattisuunnittelun suunnittelu 4.12.2026
+
+Käyttäjän uusi rajaus: suunnittelijan asetuksiin lisätään määriteltävä viikoittainen vuorokierto. Esimerkiksi aamu → ilta → yö → aamu. Työntekijöillä voi olla eri aloitusvaihe samassa kierrossa. Automaattisuunnittelu pyrkii toteuttamaan vuoro- ja vapaatoiveet. Toteutumattomat toiveet ilmoitetaan suunnittelijalle, joka hyväksyy tai hylkää ne.
+
+Käyttäjä hyväksyi alla kuvatut kuusi tarkennusta ja antoi toteutusluvan sanomalla ”Tee suunnitellut muutokset”.
+
+### Hyväksytty automaattisuunnittelun toteutus
+
+- Asetuksiin luodaan nimettyjä, järjestettäviä viikkokiertoja. Osastolle valitaan kierto. Työntekijällä on aloitusmaanantai ja aloitusvaihe; kierto jatkuu maanantaisin listasta toiseen. Osaston vuorojärjestelyn kuvaava nimi säilyy erillisenä.
+- Kierrosta saa poiketa toiveiden ja henkilöstötarpeen vuoksi. Kotiosastoa suositaan, mutta työntekijöitä voi siirtää muihin osastoihin sallittujen koodien mukaisesti.
+- Käytetään osaston työpäiviä ja päiväkohtaisia henkilöstötavoitteita. Tuntitavoitteen ylitys sallitaan ja näytetään huomautuksena.
+- Automaatti näyttää toteutuvat ja toteutumattomat vuoro-, vapaa- ja lomatoiveet päivittäin. Jokainen jää suunnittelijan vahvistettavaksi. Hyväksytyt vapaat ja lomat sekä kuitatut sairauspoissaolot pysyvät sitovina nykyisten poissaolosääntöjen mukaan.
+- Oletuksena täydennetään vain tyhjät päivät. Erillinen koko listan uudelleenmuodostus korvaa aiemmat vuorot, mutta säilyttää vahvistettujen poissaolojen alkuperäiset vuorot, hyväksytyistä vuorotoiveista ja vaihdoista syntyneet vuorot sekä odottavien muutosehdotusten ja vaihtojen alkuperäiset vuorot.
+- Ensin näytetään esikatselu: vuorot, henkilöstövajeet, toiveiden toteutuminen ja perustelut, poikkeamat kierrosta, viikkotuntien ylitykset sekä jakson tuntierot. Käyttöönotto muuttaa paikallista työtilaa; tavallinen tallennus säilyy erillisenä. Listan nykyinen julkaisutila säilyy. Vanhentunut esikatselu pitää muodostaa uudelleen.
+- Automaatti lisää vain oletuskellonajat sisältäviä työvuoroja. Koodit ilman oletusaikoja ohitetaan ja ilmoitetaan. Aiemmat manuaaliset vuorot säilyvät oletustäydennyksessä.
+
+Toteutusvalinnat: koodi- ja osastokohtaisia tavoitteita täytetään päivä kerrallaan mahdollisimman monelle paikalle. Päivän työntekijävalinnoissa suositaan vapaa- ja vuorotoiveita, kiertoa, kotiosastoa ja tasaisempaa viikkotuntikertymää. Menetelmä ei takaa koko jakson optimaalista ratkaisua. Henkilöstön loppuessa palautetaan osittainen ehdotus ja vajaukset. Automaatti ei itse lisää päällekkäisiä osastovarauksia. Ennen ankkuriviikkoa olevien päivien kierto lasketaan samasta jatkuvasta kierrosta taaksepäin. Kierto saa sisältää saman koodin useassa vaiheessa ja on enintään 52 viikkoa. Kiertoa vailla olevalla osastolla täytetään henkilöstötavoitteita ilman kiertopreferenssiä. Lepoaika- ja peräkkäisten työpäivien rajat ovat edelleen myöhempi erillinen toteutuskohde.
+
+Tarkistukset: 104 laskenta- ja työnkulkutarkistusta, 14 käyttöliittymän apufunktiotestiä, aiemmat 19 HTTP-tarkistusta ja 18 automaattisuunnittelun HTTP-tarkistusta. Esikatselun todettiin jättävän tietokannan ja toiveiden tilat ennalleen, noudattavan poissaoloja ja osastorajoituksia sekä hylkäävän vanhentuneen version. Selainkokeilussa testattiin kierron luominen ja viikkojen järjestäminen, osaston kierto ja henkilövaiheet, asetusten tallennus, oletustäydennyksen ja uudelleenmuodostuksen esikatselut, toteutumaton vapaatoive ja tuntiylitykset, ehdotuksen käyttöönotto ja tallennus sekä kierron jatkuminen seuraavassa listassa. Tuotantokäännös ja sovelluskoodin ESLint-tarkistus onnistuivat. Testit käyttivät erillistä tietokantaa.

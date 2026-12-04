@@ -1,10 +1,11 @@
+export type Rotation = { id: string; name: string; codes: string[] };
 export type TargetRule = { code: string; target: number; weekday: number | null; date: string | null; notice: number | null; warning: number | null };
-export type Department = { id: string; name: string; description: string; arrangement: string; workingDays: number[]; notice: number | null; warning: number | null; targets: TargetRule[]; allowedShiftCodes?: string[] | null };
-export type Employee = { id: string; name: string; homeDepartmentId: string; weeklyHours: number };
+export type Department = { id: string; name: string; description: string; arrangement: string; rotationId?: string; workingDays: number[]; notice: number | null; warning: number | null; targets: TargetRule[]; allowedShiftCodes?: string[] | null };
+export type Employee = { id: string; name: string; homeDepartmentId: string; weeklyHours: number; rotationStart?: string | null; rotationOffset?: number };
 export type ShiftType = { id?: string; code: string; name: string; start: string; end: string; breakMinutes: number; isOff: boolean };
 export type Assignment = { id: string; employeeId: string; departmentId: string; code: string; start: string; end: string; breakMinutes: number; isOff: boolean; isAbsent?: boolean };
 export type Plan = { id: string; name: string; start: string; weeks: number; status: "inProgress" | "draft" | "ready"; assignments: Assignment[] };
-export type Workspace = { version: number; environment: string; thresholdMode: string; notice: number; warning: number; departments: Department[]; employees: Employee[]; shiftTypes: ShiftType[]; plans: Plan[]; arrangements?: string[] };
+export type Workspace = { version: number; environment: string; thresholdMode: string; notice: number; warning: number; departments: Department[]; employees: Employee[]; shiftTypes: ShiftType[]; plans: Plan[]; arrangements?: string[]; rotations?: Rotation[] };
 export type Report = { errors: string[]; staffing: { planId: string; departmentId: string; date: string; code: string; actual: number; target: number; level: string }[]; hours: { planId: string; employeeId: string; work: number; credit: number; total: number; target: number; difference: number }[]; overlaps: { planId: string; employeeId: string; firstId: string; secondId: string; message: string }[] };
 export const uid = () => crypto.randomUUID();
 export const weekdays = ["Ma", "Ti", "Ke", "To", "Pe", "La", "Su"];
@@ -42,6 +43,7 @@ export function replaceShift(state: Workspace, oldCode: string | undefined, type
   return { ...state,
     shiftTypes: (oldCode ? state.shiftTypes.map(t => t.code === oldCode ? type : t) : [...state.shiftTypes, type]).sort((a, b) => a.code.localeCompare(b.code)),
     departments: state.departments.map(d => ({ ...d, targets: d.targets.map(t => ({ ...t, code: code(t.code) })), allowedShiftCodes: d.allowedShiftCodes?.map(code) ?? null })),
+    rotations: state.rotations?.map(r => ({ ...r, codes: r.codes.map(code) })),
     plans: state.plans.map(p => ({ ...p, assignments: p.assignments.map(a => ({ ...a, code: code(a.code) })) })),
   };
 }

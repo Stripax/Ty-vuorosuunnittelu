@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { RotationSettings } from "./rotation-settings";
 import { Field, formData, text } from "./ui";
 import { defaultArrangements, type Department, type Workspace } from "./planner";
 
@@ -18,6 +19,7 @@ function AllowedShiftSettings({ state, department, submit }: { state: Workspace;
 export function PlanningSettings({ state, update }: { state: Workspace; update: (s: Workspace) => void }) {
   const [error, setError] = useState("");
   return <>
+    <RotationSettings state={state} update={update} />
     <section className="panel"><div className="panel-heading"><div><h2>Vuorojärjestelyjen vaihtoehdot</h2><p className="muted">Osaston vuorojärjestely valitaan näistä nimistä. Muu on aina mukana.</p></div></div>
       <form className="settings-form" onSubmit={e => {
         const f = formData(e), arrangements = text(f, "arrangements").split(/\r?\n/).map(x => x.trim()).filter(Boolean);

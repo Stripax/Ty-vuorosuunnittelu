@@ -9,7 +9,7 @@ export function DepartmentEditor({ state, value, submit }: { state: Workspace; v
   const [selected, setSelected] = useState(options.includes(initial) ? initial : "Muu");
   return <form onSubmit={e => {
     const f = formData(e), optional = (key: string) => text(f, key) === "" ? null : number(f, key);
-    submit({ id: value?.id ?? uid(), name: text(f, "name"), description: text(f, "description"), arrangement: selected === "Muu" ? text(f, "custom") : selected,
+    submit({ ...value, id: value?.id ?? uid(), name: text(f, "name"), description: text(f, "description"), arrangement: selected === "Muu" ? text(f, "custom") : selected,
       workingDays: f.getAll("days").map(Number), notice: optional("notice"), warning: optional("warning"), targets: value?.targets ?? [], allowedShiftCodes: value?.allowedShiftCodes ?? null });
   }}>
     <Field label="Osaston nimi"><input name="name" required autoFocus defaultValue={value?.name} /></Field>

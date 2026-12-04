@@ -93,4 +93,16 @@ app.MapPost("/api/workflow", (WorkflowCommand command) =>
     }
     catch (InvalidOperationException e) { return Results.BadRequest(new { message = e.Message }); }
 });
+app.MapPost("/api/auto-plan", (AutoPlanInput input) =>
+{
+    using var connection = new SqliteConnection(connectionString);
+    var persisted = ReadWorkspace(connection);
+    var candidate = input.Workspace;
+    if (candidate.Version != persisted.Version) return Results.Conflict(new { message = "Tiedot ovat muuttuneet. Päivitä työtila ennen automaattisuunnittelua." });
+    candidate.Requests = Workflow.Copy(persisted.Requests);
+    candidate.Absences = Workflow.Copy(persisted.Absences);
+    candidate.Notifications = Workflow.Copy(persisted.Notifications);
+    try { return Results.Ok(AutoPlanner.Generate(candidate, input.PlanId, input.ReplaceExisting, persisted)); }
+    catch (InvalidOperationException e) { return Results.BadRequest(new { message = e.Message }); }
+});
 app.Run();

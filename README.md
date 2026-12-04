@@ -1,6 +1,6 @@
 # Ensimmäinen testiversio
 
-Suunnittelijan paikallinen testiversio sisältää työympäristön, osastojen, työntekijöiden ja vuorokoodien hallinnan, 1–12 viikon vuorolistan käsin muokkauksen sekä SQLite-tallennuksen. Henkilöstötavoitteet, päiväkohtaiset poikkeukset, vajausilmoitukset, yövuorot, palkattomat tauot ja päällekkäisyyksistä puhdistettu tuntiyhteenveto ovat mukana.
+Suunnittelijan paikallinen testiversio sisältää työympäristön, osastojen, työntekijöiden ja vuorokoodien hallinnan, 1–12 viikon vuorolistan käsin muokkauksen, automaattisuunnittelun esikatseluineen sekä SQLite-tallennuksen. Henkilöstötavoitteet, päiväkohtaiset poikkeukset, vajausilmoitukset, yövuorot, palkattomat tauot ja päällekkäisyyksistä puhdistettu tuntiyhteenveto ovat mukana.
 
 Listoilla on tilat **Keskeneräinen**, **Luonnos** ja **Valmis**. Mukana ovat työntekijän näkymä, vuoro-, vapaa- ja lomatoiveet, sairausilmoitusten kuittaus, poissaolojen tuntihyvitykset, työntekijöiden keskinäiset vuoronvaihdot ja sisäiset ilmoitukset. Roolin ja työntekijän valitsimilla voi kokeilla koko käsittelyketjua. Varsinainen kirjautuminen sekä lepoaika- ja työpäivärajat jäävät myöhempään vaiheeseen.
 
@@ -49,7 +49,7 @@ Jos palvelin on jo käynnissä, pysäytä se omasta terminaalista tai Visual Stu
 2. Vaihda yläreunasta rooliksi **Työntekijä** ja valitse henkilö. Näet ensin omat vuorot, sitten kotiosaston ja kaikkien osastojen välilehdet. Myös henkilöstöhuomautukset ja varoitukset näkyvät julkaistussa listassa.
 3. **Uusi pyyntö tai ilmoitus** lähettää vuoro-, vapaa- tai lomatoiveen, sairausilmoituksen tai vuoronvaihdon. Toiveilla ei ole määräaikaa, ja niitä voi lähettää myös ennen listan luomista. Vuoron **Ehdota muutosta** kohdistaa ehdotuksen juuri kyseiseen vuoroon.
 4. **Pyynnöt ja poissaolot** näyttää omat ja sinulle osoitetut vaihtoehdotukset. Odottavaa omaa pyyntöä voi muokata tai sen voi perua. **Kaikki ja historia** näyttää käsitellytkin pyynnöt ja hylkäysten perustelut. Vahvistetulle vapaalle tai lomalle voi pyytää peruutusta; sairausjaksolle voi ilmoittaa korjatut päivät.
-5. Vaihda suunnittelijaksi ja avaa **Pyynnöt ja ilmoitukset**. Toiveen voi hyväksyä tai hylätä perustelulla. Sairausilmoituksen voi vain kuitata. Käsittely tallentuu heti ja tallentaa ensin mahdolliset suunnittelijan omat muutokset. **Päivitä pyynnöt** hakee toisessa ikkunassa tehdyt pyynnöt.
+5. Vaihda suunnittelijaksi ja avaa **Pyynnöt ja ilmoitukset**. Toiveen voi hyväksyä tai hylätä perustelulla. Sairausilmoituksen voi vain kuitata. Käsittely tallentuu heti ja tallentaa ensin mahdolliset suunnittelijan omat muutokset. Pyyntöjono ja valikon laskuri päivittyvät automaattisesti viiden sekunnin välein sekä palattaessa välilehdelle. Tallentamattomat vuoromuutokset säilyvät. **Päivitä pyynnöt** hakee tiedot myös käsin.
 6. Vuoronvaihdossa ehdottaja valitsee oman vuoronsa ja toisen työntekijän vuoron. Vaihda toiseksi työntekijäksi ja anna suostumus. Suunnittelija hyväksyy vaihdon lopullisesti; molemmat vuorot siirtyvät samalla tallennuksella. Jos alkuperäinen vuoro muuttui tai vaihto rikkoo poissaolo- tai vuorosääntöä, vaihto ei tallennu.
 7. Kuittauksen tai hyväksynnän jälkeen poissaolo näkyy listassa. Alkuperäinen vuoro säilyy taustalla ja näkyy suunnittelijan päiväsolun tiedoissa. Työntekijät näkevät listassa vain **Poissa**. Henkilöstö- ja työtuntimäärät päivittyvät, ja lomien sekä sairauspoissaolojen hyvitykset näkyvät tuntiyhteenvedossa.
 8. **Ilmoitukset** kertoo pyynnöistä, päätöksistä, julkaisemisesta ja omien julkaistujen vuorojen muutoksista. Ilmoituksen voi merkitä luetuksi. Työntekijän **Päivitä näkymä** hakee uusimmat tiedot.
@@ -65,6 +65,22 @@ Hyväksytty vuorotoive korvaa kohdepäivän aiemmat vuorot valitussa listassa. J
 - **Työvuorolista → Työntekijöittäin:** valitse Järjestä rivit -valikosta nimi, kotiosasto tai vuorokoodi. Valinta järjestää rivit heti. Voit tämän jälkeen vaihtaa suunnaksi nousevan tai laskevan. Oletusjärjestys samassa Järjestä rivit -valikossa palauttaa alkuperäisen lisäysjärjestyksen; suuntavalinta ei ole silloin käytössä. Vuorokoodin perusteella järjestettäessä valitaan myös päivä. Tyhjät päivät ovat viimeisinä molemmissa suunnissa.
 
 Kaikki asetusten ja koodien muutokset tallennetaan lopuksi **Tallenna muutokset** -painikkeella.
+
+## Automaattinen vuorosuunnittelu
+
+1. Avaa **Asetukset → Viikoittaiset vuorokierrot → Lisää vuorokierto**. Anna nimi ja valitse kullekin kierron viikolle vuorokoodi, esimerkiksi A → B → C. Nuolilla voi vaihtaa viikkojen järjestystä. Sama koodi saa toistua kierrossa. Kierto voi olla 1–52 viikon pituinen.
+2. Valitse osastolle kierto. Määritä jokaiselle sen työntekijälle aloitusmaanantai ja aloitusvaihe. Esimerkiksi Aino aloittaa vaiheesta A ja Mikko vaiheesta B samalla viikolla. Paina **Ota osaston kierto ja aloitukset käyttöön**, sitten **Tallenna muutokset**.
+3. Kierto vaihtuu maanantaisin ja jatkuu listasta toiseen aloitusviikon perusteella. Kotiosaston kierto seuraa työntekijää myös toiselle osastolle. Osaston vuorojärjestelyn kuvaava nimi on erillinen asetus.
+4. Avaa tai luo vuorolista ja paina **Suunnittele automaattisesti**. Oletus **Täydennä vain tyhjät päivät** säilyttää aiemmat vuorot. **Muodosta koko lista uudelleen** korvaa aiemmat vuorot, mutta säilyttää vahvistettujen poissaolojen taustavuorot, hyväksyttyjen vuorotoiveiden ja vaihtojen vuorot sekä odottavien muutosehdotusten ja vaihtojen alkuperäiset vuorot.
+5. Paina **Muodosta esikatselu**. Tarkista ehdotetut vuorot, henkilöstövajeet, toiveiden toteutuminen päivittäin, kiertopoikkeamat, viikkotuntitavoitteiden ylitykset ja jakson tuntiyhteenveto. Esikatselu ei tallenna tai julkaise mitään.
+6. **Ota ehdotus käyttöön** siirtää vuorot paikalliseen listaan. **Tallenna muutokset** tallentaa sen. Listan tila säilyy, joten julkaistun listan muutokset tulevat työntekijöille vasta tallennuksesta. Jos tiedot muuttuvat esikatselun jälkeen, ehdotus pitää muodostaa uudelleen.
+7. Käsittele toiveet edelleen **Pyynnöt ja ilmoitukset** -näkymässä. Automaatti ei hyväksy tai hylkää yhtäkään toivetta. Hyväksytty vapaa tai loma poistaa henkilön vuoron henkilöstömäärästä, vaikka hyväksyminen jättäisi vajauksen.
+
+Automaatti täyttää osastojen henkilöstötavoitteita työpäivä- ja päivämääräpoikkeuksineen. Se ei lisää tarpeettomia vuoroja tavoitteen täytyttyä. Riittämättömässä henkilöstössä syntyy osittainen ehdotus vajausilmoituksineen. Käsittelemätöntä vapaatoivetta suositaan, mutta siitä voidaan poiketa henkilöstötarpeen vuoksi; vahvistettu vapaa, loma ja kuitattu sairauspoissaolo ovat sitovia nykyisten poissaolosääntöjen mukaan.
+
+Tavoitteiden täyttämisessä suositaan toiveita, kierron mukaista vuoroa ja kotiosastoa. Muita osastoja ja kiertopoikkeamia saa käyttää. Tuntitavoitteen ylitys sallitaan huomautuksella. Automaatti ei lisää päällekkäisiä tai kahta samaan päivään kohdistuvaa työvuoroa työntekijälle. Vuorokoodit ilman oletuskellonaikoja ohitetaan ja ilmoitetaan esikatselussa; aiemmat manuaaliset vuorot säilyvät oletustäydennyksessä.
+
+Tämä toteutus muodostaa ehdotuksen päivä kerrallaan eikä takaa koko jakson parasta mahdollista ratkaisua. Lepoajan ja peräkkäisten työpäivien asetuksia ei vielä ole toteutettu. Vuorokiertoa tai kellonaikoja muuttamalla ei muuteta jo tallennettuja vuoroja.
 
 ## Tallennus ja testit
 
@@ -94,7 +110,7 @@ Erillinen käyttöliittymän kokeilu voi tarvittaessa käyttää omaa käännös
 
 Usean osaston työvuorolistassa suunnittelijan pitää huomioida samanaikaisesti osastojen henkilöstötarve, työntekijöiden käytettävyys ja erilaiset työvuorot. Muutos yhden henkilön vuoroon voi jättää toiselle osastolle miehitysvajeen tai aiheuttaa päällekkäisen varauksen.
 
-Projektin tavoitteena on helpottaa listan laatimista ja tarkistamista sekä osastojen henkilöstömäärien tasapainottamista työntekijöiden vuorotoiveita huomioitaessa. Ensimmäinen versio tukee käsin suunnittelua. Automaattinen vuorojen muodostaminen lisätään myöhemmin.
+Projektin tavoitteena on helpottaa listan laatimista ja tarkistamista sekä osastojen henkilöstömäärien tasapainottamista työntekijöiden vuorotoiveita huomioitaessa. Testiversio tukee käsin suunnittelua ja viikoittaiseen vuorokiertoon perustuvaa automaattisuunnittelua.
 
 Suunnittelussa sovitut vaatimukset ja avoimet kysymykset kirjataan tiedostoon [SUUNNITELMA.md](SUUNNITELMA.md). Toteutus aloitetaan erillisestä pyynnöstä.
 
@@ -130,7 +146,7 @@ Saman työntekijän päällekkäiset varaukset eri osastoilla aiheuttavat suunni
 
 Päällekkäin eri osastoille varattu työntekijä lasketaan kummankin osaston vuoron henkilöstömäärään.
 
-Järjestelmä ilmoittaa, jos henkilölle merkitään päällekkäisiä vuoroja, vuoro osuu poissaoloon tai osastolta puuttuu tarvittava miehitys. Ilmoituksesta käy ilmi, mitä henkilöä, osastoa tai päivää se koskee. Tarkistuksia käytetään käsin laaditulle listalle ja myöhemmin myös automaattisesti muodostetulle listalle.
+Järjestelmä ilmoittaa, jos henkilölle merkitään päällekkäisiä vuoroja, vuoro osuu poissaoloon tai osastolta puuttuu tarvittava miehitys. Ilmoituksesta käy ilmi, mitä henkilöä, osastoa tai päivää se koskee. Samoja tarkistuksia käytetään käsin laadituille ja automaattisesti muodostetuille listoille.
 
 Käyttäjä määrittelee osaston ja/tai vuoron henkilöstötavoitteen sekä huomautus- ja varoitusrajat. Rajat annetaan henkilömäärinä (oletus) tai prosentteina; molemmissa rajoissa käytetään samaa tapaa. Prosenttiraja muunnetaan tavoitehenkilömäärästä lasketuksi vajerajaksi ja pyöristetään ylöspäin kokonaiseen työntekijään. Henkilöstövajaus ei estä suunnittelua eikä julkaisemista. Huomautukset ja selkeät varoitukset näkyvät vuorolistassa myös julkaisemisen jälkeen. Rajojen tarkennukset on kirjattu suunnitelmaan.
 
