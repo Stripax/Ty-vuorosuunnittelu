@@ -64,5 +64,7 @@ nunit-*.xml
 # Tests
 /tests/
 
-# Pictures
+# Presentation
 /pics
+/output
+.presentation-build
